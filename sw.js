@@ -1,0 +1,4 @@
+const C="tunominas-v13",F=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png"],X="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+self.addEventListener("install",e=>e.waitUntil(caches.open(C).then(async c=>{await c.addAll(F);await c.add(new Request(X,{mode:"no-cors"})).catch(()=>{})}).then(()=>skipWaiting())));
+self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith("tunominas-")&&n!==C).map(n=>caches.delete(n)))).then(()=>clients.claim())));
+self.addEventListener("fetch",e=>{if(e.request.method!=="GET")return;e.respondWith(fetch(e.request).then(r=>{if(r.ok||r.type==="opaque"){const k=r.clone();caches.open(C).then(c=>c.put(e.request,k))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true})))});
