@@ -1,0 +1,938 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Tunóminas</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2218%22%20fill%3D%22%231f7a8c%22/%3E%3Cpath%20d%3D%22M32%209C32%209%2015%2028%2015%2039a17%2017%200%200%200%2034%200C49%2028%2032%209%2032%209z%22%20fill%3D%22%23fff%22/%3E%3Crect%20x%3D%2223%22%20y%3D%2233%22%20width%3D%2218%22%20height%3D%223.2%22%20rx%3D%221.6%22%20fill%3D%22%231f7a8c%22/%3E%3Crect%20x%3D%2223%22%20y%3D%2240%22%20width%3D%2218%22%20height%3D%223.2%22%20rx%3D%221.6%22%20fill%3D%22%231f7a8c%22/%3E%3Crect%20x%3D%2223%22%20y%3D%2247%22%20width%3D%2211%22%20height%3D%223.2%22%20rx%3D%221.6%22%20fill%3D%22%231f7a8c%22/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* Aviso de errores: va primero para atrapar también fallos de carga */
+(function(){function show(m){if(!document.body){addEventListener("DOMContentLoaded",()=>show(m));return}if(document.getElementById("errb"))return;
+ const d=document.createElement("div");d.id="errb";d.style.cssText="position:fixed;left:12px;right:12px;top:12px;z-index:9999;background:#fff3e6;color:#5a2e00;border:2px solid #b5651d;border-radius:12px;padding:14px;font:14px system-ui";
+ const p=document.createElement("div");p.textContent="Ocurrió un error: "+m;d.appendChild(p);
+ const btn=(t,f)=>{const b=document.createElement("button");b.textContent=t;b.style.cssText="margin:10px 8px 0 0;padding:8px 12px";b.onclick=f;d.appendChild(b)};
+ btn("Descargar copia de datos",()=>{const s=localStorage.getItem("pn_v1");if(!s){alert("No hay datos guardados.");return}if(!confirm("La copia de emergencia NO va cifrada. ¿Descargar?"))return;const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(['{"app":"Tunóminas","v":1,"saved":'+Date.now()+',"data":'+s+"}"],{type:"application/json"}));a.download="Tunominas_emergencia.json";document.body.appendChild(a);a.click();a.remove()});
+ btn("Recargar",()=>location.reload());btn("Cerrar",()=>d.remove());document.body.appendChild(d)}
+ const msg=x=>/XLSX/.test(x)?"no se cargó la librería de Excel. Conéctate a internet y recarga.":x;
+ addEventListener("error",e=>{if(e.message)show(msg(e.message))});
+ addEventListener("unhandledrejection",e=>show(msg(String(e.reason&&e.reason.message||e.reason))))})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>window.XLSX||document.write('<script src="xlsx.full.min.js" onerror="this.remove()"><\/script>')</script>
+<style>
+:root{--bg:#f2f6f7;--card:#fff;--ink:#12303b;--mut:#5d7680;--acc:#1f7a8c;--on:#fff;--acc2:#e3f1f4;--warn:#b5651d;--line:#d5e2e6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1d23;--card:#15292f;--ink:#e6f0f2;--mut:#93aab2;--acc:#5bc0d4;--on:#0e1d23;--acc2:#1b3a43;--warn:#e0a05a;--line:#274650;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1d23;--card:#15292f;--ink:#e6f0f2;--mut:#93aab2;--acc:#5bc0d4;--on:#0e1d23;--acc2:#1b3a43;--warn:#e0a05a;--line:#274650;color-scheme:dark}
+html,body{height:100%;margin:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 "Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column}
+header{padding:14px 16px 10px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
+header b{font-size:18px}header small{color:var(--mut);display:block;font-size:13px}
+main{flex:1;overflow:auto;padding:14px 16px 20px}
+nav{display:flex;border-top:1px solid var(--line);background:var(--card)}
+nav button{flex:1;padding:12px 4px;border:0;background:none;color:var(--mut);font:inherit;font-size:14px}
+nav button.on{color:var(--acc);font-weight:700;box-shadow:inset 0 3px 0 var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.big{font-size:32px;font-weight:700;letter-spacing:-.5px;color:var(--acc)}
+.mut{color:var(--mut);font-size:13px}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}.row>div:first-child{min-width:0}
+.row .t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+button.p{background:var(--acc);color:var(--on);border:0;border-radius:10px;padding:12px 16px;font:inherit;font-weight:600;width:100%}
+button.s{background:var(--acc2);color:var(--acc);border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:600}
+input,select{width:100%;box-sizing:border-box;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;margin:4px 0 10px}
+label{font-size:13px;color:var(--mut)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chips button{flex:1;padding:10px 8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:14px}
+.chips button.on{border-color:var(--acc);background:var(--acc2);color:var(--acc);font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;z-index:20}
+.sheet>div{background:var(--bg);width:100%;max-height:88%;overflow:auto;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.warn{color:var(--warn)}.login{max-width:420px;margin:auto;padding:24px 16px;width:100%;box-sizing:border-box}
+html,body{height:auto}html,body{min-height:100%}
+nav{overflow-x:auto}nav button{font-size:13px;padding:12px 12px;flex:1 0 auto;white-space:nowrap}.tw{overflow:auto;max-height:68vh}table.db{border-collapse:collapse;font-size:13px;white-space:nowrap;width:100%}table.db th,table.db td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}table.db .n{text-align:right;font-variant-numeric:tabular-nums}table.db th{position:sticky;top:0;background:var(--acc2);color:var(--acc);z-index:2;cursor:pointer}table.db td:first-child,table.db th:first-child{position:sticky;left:0;background:var(--card);z-index:1}table.db th:first-child{background:var(--acc2);z-index:3}table.db tfoot td{font-weight:700;position:sticky;bottom:0;background:var(--acc2)}
+#pr{display:none}.rb{page-break-after:always;padding:6px 0}.rb h2{margin:0 0 6px}
+#pr table{width:100%;border-collapse:collapse;font-size:12px}#pr td,#pr th{border:1px solid #999;padding:4px 6px;text-align:left}#pr td.n,#pr th.n{text-align:right}
+@page{size:landscape;margin:10mm}
+#pr .rb{page-break-after:auto;page-break-inside:avoid;padding:0 0 10px;margin-bottom:10px;border-bottom:1px dashed #999}
+#pr .rb h2{font-size:14px;margin:0 0 4px}#pr .rb p{margin:0 0 6px;font-size:12px}
+#pr table.r2{font-size:10px}#pr table.r2 th{background:#e8eef0}#pr table.r2 td{font-weight:600}#pr table.r2 th,#pr table.r2 td{text-align:center;padding:3px 4px}#pr table.r2 td.tot,#pr table.r2 th.tot{background:#d9ecef}
+#pr table.pg{font-size:9px}#pr table.pg th,#pr table.pg td{padding:3px 4px}#pr table.pg thead th{background:#e8eef0}#pr table.pg tbody{page-break-inside:avoid}#pr table.pg tbody tr:first-child td{border-bottom:1px dotted #999;font-weight:600}#pr table.pg tbody tr:last-child td{border-bottom:2px solid #555}#pr table.pg thead{display:table-header-group}
+@media print{#app,.sheet{display:none!important}#pr{display:block;color:#000;background:#fff}body{display:block;background:#fff}html,body{height:auto!important}}
+.as input{width:40px;padding:6px 2px;margin:0;text-align:center;font-size:13px;border-radius:6px}.as td,.as th{padding:4px 3px}.as td:first-child,.as th:first-child{padding-left:10px;min-width:150px}.as .we{background:var(--acc2)}.as input.bad{outline:2px solid var(--warn);background:rgba(220,38,38,.15)}.as input.cd{font-weight:700;color:var(--acc)}.as td.we input{background:transparent}.as th.tt,.as td.tt{position:sticky;right:0;z-index:2;background:var(--acc2);color:var(--acc);font-weight:700;padding:4px 10px}.as th.tt{z-index:3}.as tfoot td{z-index:2}.as tfoot td.tt{z-index:3}
+#pr table.pa{font-size:8px}#pr table.pa td,#pr table.pa th{padding:2px 3px}
+nav button{display:flex;flex-direction:column;align-items:center;gap:3px}nav button .ic{width:22px;height:22px;margin:0}button .ic{vertical-align:-4px;margin-right:4px}.logo{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:12px;background:var(--acc);color:var(--on)}.logo.big{width:60px;height:60px;border-radius:18px}.card>b:first-child .ic{color:var(--acc);vertical-align:-4px}
+.bar{height:8px;border-radius:6px;background:var(--acc2);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--acc)}#sc-vid{width:100%;max-height:50vh;object-fit:cover;border-radius:12px;background:#000;margin-bottom:8px}.lg{display:block;flex:none}
+#pr .hd{display:flex;justify-content:space-between;gap:12px;font-size:10px;margin-bottom:8px}#pr .hd>div{flex:1}#pr .fm{display:flex;gap:24px;margin-top:36px;font-size:11px;text-align:center;page-break-inside:avoid}#pr .fm>div{flex:1}#pr .ln{border-top:1px solid #000;margin-bottom:4px}@page contrato{size:portrait;margin:15mm}#pr .ct{page:contrato;font:13px/1.5 "Times New Roman",serif;max-width:720px;margin:0 auto}#pr .ct h3{text-align:center;margin:4px 0}#pr .ct p{margin:0 0 9px;text-align:justify}
+</style></head><body>
+<div id="app"></div>
+<script>
+const ROLES={rrhh:"Recursos humanos",cont:"Contabilidad",admin:"Administrador"};
+const K="pn_v1",KP="pn_pins",KU="pn_users";
+let D={emps:[],par:{base:193,pv:1,c:[0,0,0,0,0,0]},file:""},PINS={},role=null,tab="",q="";
+const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+/* Sincronización por copias: cada trabajador guarda la hora de su último cambio (mt) para poder fusionar copias */
+const _sig=e=>{const{mt,_sg,...r}=e;return JSON.stringify(r)},
+ stamp=a=>a.forEach(e=>{const g=_sig(e);if(e._sg===undefined){e._sg=g;if(e.mt==null)e.mt=0}else if(e._sg!==g){e._sg=g;e.mt=Date.now()}}),
+ EK=e=>e.carne?"c:"+String(e.carne).trim():"n:"+String(e.nom||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim().toLowerCase();
+let sv=(k,v)=>{try{if(v&&Array.isArray(v.emps))stamp(v.emps);localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+D=ld(K,D);PINS=ld(KP,{});
+let USERS=ld(KU,null),cu=null;
+if(!USERS){USERS=[];[["admin","admin","Administrador"],["rrhh","rrhh","Recursos humanos"],["cont","contabilidad","Contabilidad"]].forEach(([r,u,n])=>{if(PINS[r]&&typeof PINS[r]==="string")USERS.push({u,n,r,h:PINS[r],w:1})});sv(KU,USERS);if(USERS.length)try{localStorage.removeItem(KP)}catch(e){}}
+D.par=D.par||{};D.par.c=D.par.c||[0,0,0,0,0,0];if(!D.par.nocFix){if(!D.par.c[0])D.par.c[0]=.6;if(!D.par.c[1])D.par.c[1]=1.15;D.par.nocFix=1}if(!D.par.hhFix){if(!D.par.c[5])D.par.c[5]=1.25;D.par.hhFix=1}
+D.cfg=D.cfg||{emp:"",col:0};D.hist=D.hist||{};D.asis=D.asis||{};
+const IC={scan:'<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/>',dash:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',calendar:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/>',clip:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M12 11h4M12 16h4M8 11h.01M8 16h.01"/>',table:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18M3 9h18M3 15h18"/>',sliders:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8M10 9H8"/>',history:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l4 2"/>',cog:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',key:'<circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3l9.8-9.8M16 7l3 3M14 9l2 2"/>',download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',printer:'<path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',save:'<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2zM17 21v-8H7v8M7 3v5h8"/>',trash:'<path d="M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',plus:'<path d="M12 5v14M5 12h14"/>',wallet:'<path d="M20 12V8H6a2 2 0 0 1 0-4h12v4M4 6v12a2 2 0 0 0 2 2h14v-4M18 12a2 2 0 0 0 0 4h4v-4z"/>',shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',shieldc:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4"/>',calc:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01M16 19h.01"/>'};
+const I=(n,s=20)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||""}</svg>`;
+const RI={rrhh:"users",cont:"wallet",admin:"shieldc"};
+const THEMES=[["Turquesa","#1f7a8c","#e3f1f4","#5bc0d4","#1b3a43"],["Azul","#2b5fb8","#e5edfa","#7aa7ff","#1c2b4a"],["Verde","#2e7d4f","#e2f2e8","#69c88f","#1a3a2a"],["Morado","#6a4bb5","#ece7f8","#b39cff","#2c2450"],["Vino","#a8324a","#f8e6ea","#ff8fa3","#4a1f2b"]];
+function applyTheme(){const T=THEMES[D.cfg.col]||THEMES[0];let s=document.getElementById("th");if(!s){s=document.createElement("style");s.id="th";document.head.appendChild(s)}
+ s.textContent=`:root{--acc:${T[1]};--acc2:${T[2]}}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--acc:${T[3]};--acc2:${T[4]}}}:root[data-theme="dark"]{--acc:${T[3]};--acc2:${T[4]}}`}
+applyTheme();
+const BI={out:"logout",pa:"plus",p1:"printer",p2:"download",g1:"printer",g2:"printer",g3:"download",ok:"save",del:"trash",rc:"printer",sp:"save",sn:"key",cl:"trash","as-x":"download","as-p":"printer","as-h":"save","as-f":"calendar",go:"key","n-ok":"plus",cs:"save","ca-ap":"save","ca-pp":"save","ca-rs":"history","ax-sv":"save","ax-ps":"save","ax-sc":"save","ax-rt":"history","bk-x":"download"};
+let _dq=0;function decor(){for(const id in BI){const el=document.getElementById(id);if(el&&!el.querySelector(".ic"))el.insertAdjacentHTML("afterbegin",I(BI[id],18))}}
+new MutationObserver(()=>{if(_dq)return;_dq=requestAnimationFrame(()=>{_dq=0;decor()})}).observe(document.body,{childList:true,subtree:true});
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const money=n=>(n||0).toLocaleString("es",{minimumFractionDigits:2,maximumFractionDigits:2});
+const num=v=>{const n=parseFloat(v);return isNaN(n)?0:n};
+async function hash(s){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("pn|"+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){return"x"+s}}
+function calc(e,P){const p=P||D.par,B=p.base||190.6,BC=p.bc||190.4,t=(e.sal||0)/B,c=(p.c||[]).slice(),x=p.x||{};c[0]=c[0]||.6;c[1]=c[1]||1.15;c[2]=c[0];c[3]=c[1];c[4]=c[4]||2; /* CLA se paga igual que la nocturnidad */
+ /* Devengado base = salario / horas base x horas trabajadas (H.T). Todos los trabajadores (incluidos contratos) usan la misma base: 190.6. */
+ const b=t*(e.h||0),v=p.pv?t*(e.hv||0):0;
+ const s=((e.n1||0)*c[0]+(e.n2||0)*c[1]+(e.c1||0)*c[2]+(e.c2||0)*c[3])+t*((e.hf||0)*c[4]+(e.hh||0)*c[5])+t*((e.cm||0)*(x.cm||0)+(e.ai||0)*(x.ai||0)+(e.lic||0)*(x.lic||0));
+ /* Plur empleo: salario del segundo empleo / 190.6 x horas */
+ const pe=(e.pes||0)/B*(e.peh||0);
+ /* Salario dejado de pagar: su propio salario / 190.4 x horas; si no hay datos se usa el monto cargado */
+ const sd=(e.sds>0&&e.sdh>0)?e.sds/BC*e.sdh:(e.sd||0);
+ /* Apoyo: real < plan -> 15% del real; real >= plan -> 15% del plan + 20% del exceso. Sin plan/real se usa el monto cargado */
+ const a1=p.ap1==null?.15:p.ap1,a2=p.ap2==null?.2:p.ap2,pl=e.apP||0,re=e.apR||0,
+  ap=(pl>0&&re>0)?(re<pl?re*a1:pl*a1+(re-pl)*a2):(e.ap||0);
+ const Rz=p.rd?z=>Math.round((z+Number.EPSILON)*100)/100:z=>z,b1=Rz(b),v1=Rz(v),s1=Rz(s),a1x=Rz(ap),e1=Rz(pe),d1=Rz(sd);
+ return{t,b:b1,v:v1,s:s1,pe:e1,sd:d1,ap:a1x,tot:b1+v1+s1+a1x+e1+d1}}
+const canMoney=()=>role!=="rrhh",canHours=()=>role!=="cont"||!!D.cfg.cHoras,canCalc=()=>role==="admin"||(role==="cont"&&D.cfg.calcCont!==0);
+const mask=c=>role==="admin"?c:"•••••••"+String(c||"").slice(-4);
+
+function passErr(p,u){if(p.length<8)return"Usa al menos 8 caracteres.";if(p.length>64)return"Máximo 64 caracteres.";if(!/[A-Za-z]/.test(p)||!/\d/.test(p))return"Combina letras y números.";if(u&&p.toLowerCase().includes(u))return"La contraseña no puede contener el usuario.";if(/^(.)\1+$/.test(p)||/(12345678|password|qwerty|contrase)/i.test(p))return"Esa contraseña es demasiado común.";return""}
+const usrErr=u=>/^[a-z0-9._-]{3,20}$/.test(u)?"":"El usuario lleva de 3 a 20 caracteres: letras, números, punto, guion o guion bajo.";
+const normU=s=>String(s||"").trim().toLowerCase();
+function lockMsg(){const L=ld("pn_lock",{n:0,u:0}),w=L.u-Date.now();return w>0?"Demasiados intentos. Espera "+Math.ceil(w/1000)+" s.":""}
+function lockFail(){const L=ld("pn_lock",{n:0,u:0});L.n++;const b=L.n%5===0;if(b)L.u=Date.now()+(L.n>=10?300000:60000);sv("pn_lock",L);return b?"Demasiados intentos. Acceso bloqueado "+(L.n>=10?"5 minutos":"1 minuto")+".":"Usuario o contraseña incorrectos. Intentos antes del bloqueo: "+(5-L.n%5)}
+function loginView(){
+ document.querySelectorAll(".sheet").forEach(s=>s.remove());
+ const first=!USERS.length;
+ $("#app").innerHTML=`<div class="login"><div style="text-align:center;margin-bottom:8px">${LOGO(72)}</div><h1 style="margin:0 0 4px;text-align:center">${esc(D.cfg.emp||"Tunóminas")}</h1>
+ <p class="mut" style="text-align:center">${first?"Primer uso: crea la cuenta del administrador. Después, desde Ajustes, podrás crear los demás usuarios.":"Acceso restringido. Escribe tu usuario y contraseña."}</p>
+ ${first?'<label>Nombre completo</label><input id="un" autocomplete="name" maxlength="60">':""}
+ <label>Usuario</label><input id="us" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" maxlength="20">
+ <label>Contraseña</label><input id="pw" type="password" autocomplete="${first?"new-password":"current-password"}">
+ ${first?'<label>Repite la contraseña</label><input id="pw2" type="password" autocomplete="new-password"><p class="mut">Mínimo 8 caracteres, con letras y números.</p>':""}
+ <button class="p" id="go">${first?"Crear administrador y entrar":"Entrar"}</button><p id="msg" class="warn"></p></div>`;
+ $(first?"#pw2":"#pw").onkeydown=e=>{if(e.key==="Enter")$("#go").click()};
+ $("#go").onclick=async()=>{const u=normU($("#us").value),p=$("#pw").value,m=$("#msg");
+  if(first){const n=$("#un").value.trim();if(!n){m.textContent="Escribe tu nombre.";return}const e=usrErr(u)||passErr(p,u);if(e){m.textContent=e;return}if(p!==$("#pw2").value){m.textContent="Las contraseñas no coinciden.";return}
+   cu={u,n,r:"admin",h:await hashN(p)};USERS=[cu];sv(KU,USERS);role="admin";start();return}
+  const lk=lockMsg();if(lk){m.textContent=lk;return}
+  const x=USERS.find(y=>y.u===u);let ok=false;
+  if(x)ok=await chk(p,x.h);else await chk(p,"p2$00$00");
+  if(!ok){m.textContent=lockFail();return}
+  sv("pn_lock",{n:0,u:0});if(passErr(p,x.u))x.w=1;else delete x.w;if(!String(x.h).startsWith("p2$"))x.h=await hashN(p);sv(KU,USERS);cu=x;role=x.r;start()}}
+
+function start(){tab=role==="rrhh"?"eq":"res";if(role==="admin"&&cu&&cu.w)tab="aj";shell()}
+function tabs(){const t=[];if(canMoney())t.push(["res","Resumen","dash"]);t.push(["eq","Equipo","users"]);if(canHours())t.push(["as","Asistencia","calendar"]);if(canPeople())t.push(["es","Escáner","scan"]);if(canPeople())t.push(["ct","Contratos","file"]);t.push(["pl","Plantilla","clip"]);t.push(["db","Tabla","table"]);t.push(["hi","Historial","history"]);if(canMoney())t.push(["par","Parámetros","sliders"]);if(canCalc())t.push(["ca","Calculadora","calc"]);if(canMoney())t.push(["gen","Generar","file"]);if(role==="admin")t.push(["aj","Ajustes","cog"]);return t}
+function shell(){
+ stopCam();
+ $("#app").innerHTML=`<header><div style="display:flex;gap:10px;align-items:center">${LOGO(38)}<div><b>${esc(D.cfg.emp||"Tunóminas")}</b><small>${esc(cu?cu.n:"")} · ${ROLES[role]}${D.file?" · "+esc(D.file):""}</small></div></div><button class="s" id="out">Salir</button></header><main id="m"></main><nav>${tabs().map(t=>`<button data-t="${t[0]}" class="${t[0]===tab?"on":""}">${I(t[2],22)}<span>${t[1]}</span></button>`).join("")}</nav>`;
+ $("#app").style.cssText="display:contents";
+ $("#out").onclick=()=>{role=null;cu=null;q="";loginView()};
+ document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{tab=b.dataset.t;shell()});
+ ({res:resumen,eq:equipo,es:escaner,ct:contratos,as:asistencia,hi:historial,db:tabla,pl:plantilla,par:params,ca:calculadora,gen:generar,aj:ajustes})[tab]();}
+
+const empty=()=>`<div class="card"><b>Aún no hay datos</b><p class="mut">${role==="admin"?"Ve a Ajustes y carga el archivo PLANTILLA.xlsm.":"El administrador debe cargar el archivo de pre-nómina."}</p></div>`;
+
+function resumen(){
+ if(!D.emps.length){$("#m").innerHTML=empty();return}
+ const A={};let T=0,H=0,con=0;
+ D.emps.forEach(e=>{const c=calc(e),a=A[e.area]=A[e.area]||{n:0,h:0,t:0};a.n++;a.h+=e.h||0;a.t+=c.tot;T+=c.tot;H+=e.h||0;if(e.h>0)con++});
+ $("#m").innerHTML=`<div class="card"><div class="mut">Total pre-nómina</div><div class="big">${money(T)}</div>
+ <div class="mut">${D.emps.length} trabajadores · ${H} horas a pagar · ${con} con horas cargadas</div></div>
+ <div class="card"><b>Devengado por concepto</b>${[["Salario básico","b"],["Vacaciones","v"],["Suplementos","s"],["Apoyo","ap"],["Plur empleo","pe"],["Dejado de pagar","sd"]].map(([n,k])=>`<div class="row"><span>${n}</span><span class="r">${money(D.emps.reduce((a,e)=>a+calc(e)[k],0))}</span></div>`).join("")}<div class="row"><b>Total</b><b class="r">${money(T)}</b></div></div>
+ <div class="card">${Object.entries(A).map(([k,a])=>`<div class="row"><div><div class="t">${esc(k)}</div><div class="mut">${a.n} trab. · ${a.h} h</div></div><div class="r">${money(a.t)}</div></div>`).join("")}</div>`}
+
+function equipo(){
+ if(!D.emps.length){$("#m").innerHTML=empty();return}
+ $("#m").innerHTML=`${canPeople()?'<button class="p" id="pa" style="margin-bottom:10px">Añadir trabajador</button>':""}<input id="q" type="search" placeholder="Buscar por nombre, código, cargo o área" value="${esc(q)}"><div class="card" id="list"></div>`;
+ $("#q").oninput=e=>{q=e.target.value;list()};$("#pa")&&($("#pa").onclick=nuevo);list()}
+function list(){
+ const s=q.toLowerCase().trim(),L=D.emps.map((e,i)=>[e,i]).filter(([e])=>hit(e,s)).slice(0,80);
+ $("#list").innerHTML=L.length?L.map(([e,i])=>`<div class="row" data-i="${i}"><div><div class="t">${esc(e.nom)}</div><div class="mut">${esc(e.area)} · ${esc(e.cargo)}${codOf(e)?" · Cód. "+codOf(e):""}</div></div><div class="r">${canMoney()?money(calc(e).tot):(e.h||0)+" h"}</div></div>`).join(""):'<p class="mut">Sin resultados.</p>';
+ document.querySelectorAll("#list .row").forEach(r=>r.onclick=()=>edit(+r.dataset.i))}
+
+const FH=[["h","Horas a pagar"],["hv","Horas de vacaciones"],["n1","Nocturnas 0.6"],["n2","Nocturnas 1.15"],["c1","CLA 0.6"],["c2","CLA 1.15"],["hf","Feriadas (HF)"],["hh","Habilitadas (HH)"],["cm","Cert. médico (h)"],["ai","Ausencia injust. (h)"],["lic","Licencia (h)"],["peh","Horas plur empleo"]];
+function edit(i){
+ const e=D.emps[i],c=calc(e),ed=canHours();
+ const d=document.createElement("div");d.className="sheet";
+ d.innerHTML=`<div><b style="font-size:18px">${esc(e.nom)}</b><div class="mut">${esc(e.cargo)} · ${esc(e.area)}<br>Cód. ${esc(codOf(e)||"—")} · Carné ${mask(e.carne)}${canMoney()?" · Salario escala "+money(e.sal):""}</div><br>
+ ${canPeople()?personal(e):""}${ed?`<div class="grid">${FH.map(f=>`<div><label>${f[1]}</label><input data-f="${f[0]}" type="number" inputmode="decimal" min="0" value="${e[f[0]]||""}"></div>`).join("")}</div>`:`<div class="mut">Horas a pagar: ${e.h||0} · vacaciones: ${e.hv||0}</div>`}
+ ${canMoney()?`<div class="grid"><div><label>Apoyo: plan</label><input data-f="apP" type="number" inputmode="decimal" min="0" value="${e.apP||""}"></div><div><label>Apoyo: real</label><input data-f="apR" type="number" inputmode="decimal" min="0" value="${e.apR||""}"></div></div><label>Apoyo (monto manual, si no hay plan y real)</label><input data-f="ap" type="number" inputmode="decimal" min="0" value="${e.ap||""}"><label>Salario del 2.º empleo (plur empleo)</label><input data-f="pes" type="number" inputmode="decimal" min="0" value="${e.pes||""}"><div class="grid"><div><label>Dejado de pagar: salario</label><input data-f="sds" type="number" inputmode="decimal" min="0" value="${e.sds||""}"></div><div><label>Dejado de pagar: horas</label><input data-f="sdh" type="number" inputmode="decimal" min="0" value="${e.sdh||""}"></div></div><label>Salario dejado de pagar (monto manual, si no hay salario y horas)</label><input data-f="sd" type="number" inputmode="decimal" min="0" value="${e.sd||""}">${e.sdn?`<p class="mut">${esc(e.sdn)}</p>`:""}
+ <div class="card"><div class="row"><span>Salario básico</span><span class="r">${money(c.b)}</span></div><div class="row"><span>Vacaciones</span><span class="r">${money(c.v)}</span></div><div class="row"><span>Suplementos</span><span class="r">${money(c.s)}</span></div><div class="row"><span>Apoyo</span><span class="r">${money(c.ap)}</span></div><div class="row"><span>Plur empleo</span><span class="r">${money(c.pe)}</span></div><div class="row"><span>Dejado de pagar</span><span class="r">${money(c.sd)}</span></div><div class="row"><b>Total</b><b class="r">${money(c.tot)}</b></div></div>`:""}
+ ${canMoney()?'<button class="s" id="rc" style="width:100%;margin-bottom:10px">Recibo PDF</button>':""}${canCalc()?'<button class="s" id="cc2" style="width:100%;margin-bottom:10px">Reevaluar en la calculadora</button>':""}${canPeople()?'<button class="s" id="ct" style="width:100%;margin-bottom:10px">Contrato de trabajo</button>':""}<div class="grid"><button class="s" id="x">Cerrar</button>${ed||canMoney()?'<button class="p" id="ok">Guardar</button>':""}</div></div>`;
+ document.body.appendChild(d);
+ $(".sheet #x").onclick=()=>d.remove();
+ const dl=$(".sheet #del");if(dl)dl.onclick=()=>{if(confirm("¿Eliminar a "+e.nom+" de la plantilla?")){D.emps.splice(i,1);sv(K,D);d.remove();shell()}};const rc=$(".sheet #rc");if(rc)rc.onclick=()=>{ap_(d,e);sv(K,D);d.remove();prt(recibo(e))};const cc2=$(".sheet #cc2");if(cc2)cc2.onclick=()=>{ap_(d,e);sv(K,D);d.remove();caOpen(i)};const ct=$(".sheet #ct");if(ct)ct.onclick=()=>{ap_(d,e);sv(K,D);d.remove();ctForm(i)};const ok=$(".sheet #ok");if(ok)ok.onclick=()=>{ap_(d,e);sv(K,D);d.remove();shell()}}
+
+function params(){
+ const p=D.par,N=["Nocturnidad 0.6","Nocturnidad 1.15","CLA 0.6","CLA 1.15","Horas feriadas","Horas habilitadas"];
+ $("#m").innerHTML=`<div class="card"><label>Horas base del mes (trabajadores de plantilla)</label><input id="pb" type="number" step="0.1" value="${p.base||190.6}"><label>Horas base de contratos y salario dejado de pagar</label><input id="pbc" type="number" step="0.1" value="${p.bc||190.4}"><div class="grid"><div><label>Apoyo: % sobre plan o real</label><input id="pa1" type="number" step="0.01" value="${p.ap1==null?.15:p.ap1}"></div><div><label>Apoyo: % sobre el exceso</label><input id="pa2" type="number" step="0.01" value="${p.ap2==null?.2:p.ap2}"></div></div>
+ <label>Pagar vacaciones a tarifa del salario escala</label><select id="pv"><option value="1" ${p.pv?"selected":""}>Sí</option><option value="0" ${p.pv?"":"selected"}>No</option></select>
+ <div class="grid">${N.map((n,i)=>`<div><label>Coef. ${n}</label><input data-c="${i}" type="number" step="0.01" value="${p.c[i]}"></div>`).join("")}</div>
+ <p class="mut">Nocturnidad: el pago en pesos es las horas reportadas × 0.60 o × 1.15 (50 h × 0.60 = 30 pesos), sin usar el salario. Horas habilitadas: salario escala ÷ 190.6 × horas trabajadas + 25% (coeficiente 1.25). El CLA se paga igual (× 0.60 o × 1.15). Las horas feriadas se pagan dobles: horas × salario por hora × 2.</p><button class="p" id="sp">Guardar parámetros</button></div>`;
+ $("#sp").onclick=()=>{p.base=num($("#pb").value)||190.6;p.bc=num($("#pbc").value)||190.4;p.ap1=num($("#pa1").value);p.ap2=num($("#pa2").value);p.pv=+$("#pv").value;document.querySelectorAll("[data-c]").forEach(x=>p.c[+x.dataset.c]=num(x.value));p.c[0]=p.c[0]||.6;p.c[1]=p.c[1]||1.15;p.c[2]=p.c[0];p.c[3]=p.c[1];sv(K,D);tab="res";shell()}}
+
+function ajustes(){
+ let sel=D.cfg.col||0;
+ $("#m").innerHTML=`<div class="card"><b>${I("download")} Cargar archivo</b><p class="mut">El Excel se lee en este teléfono; no se sube a ningún servidor. Cargarlo de nuevo reemplaza los datos actuales, incluidos los cambios y los trabajadores añadidos a mano. Si cambia el mes, el mes anterior se guarda solo en el historial.</p><input id="f" type="file" accept=".xlsx,.xlsm,.xls"><div id="fm" class="mut"></div></div>
+ <div class="card"><b>${I("cog")} Personalizar</b><br><label>Nombre de la empresa o centro</label><input id="ce" maxlength="40" value="${esc(D.cfg.emp)}"><label>Color</label><div class="chips" id="cc">${THEMES.map((x,i)=>`<button data-c="${i}" class="${i===sel?"on":""}"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${x[1]};vertical-align:-2px"></span> ${x[0]}</button>`).join("")}</div><button class="p" id="cs">Guardar</button></div>
+ ${usrCard()}
+ ${axHTML()}
+ ${licCard()}<div class="card"><b>${I("trash")} Borrar datos</b><p class="mut">Elimina del teléfono los trabajadores y horas cargadas. El historial guardado no se borra.</p><button class="s" id="cl">Borrar datos</button></div>
+ <p class="mut">Los usuarios, las contraseñas y los datos se guardan solo en este navegador. Sirven para ordenar el acceso, pero no sustituyen una seguridad de servidor.</p>`;
+ $("#f").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{imp(ev.target.result,f.name)}catch(x){$("#fm").textContent="No se pudo leer el archivo: "+x.message}};r.readAsArrayBuffer(f)};
+ document.querySelectorAll("#cc [data-c]").forEach(b=>b.onclick=()=>{sel=+b.dataset.c;document.querySelectorAll("#cc button").forEach(x=>x.classList.toggle("on",x===b))});
+ $("#cs").onclick=()=>{D.cfg.emp=$("#ce").value.trim();D.cfg.col=sel;sv(K,D);applyTheme();shell()};
+ usrBind();axBind();
+ $("#cl").onclick=()=>{if(confirm("¿Borrar todos los datos cargados?")){D.emps=[];D.file="";sv(K,D);shell()}}}
+function usrCard(){return `<div class="card"><b>${I("key")} Usuarios y accesos</b><p class="mut">Solo el administrador crea usuarios y entrega o cambia contraseñas; nadie más puede hacerlo. Para crear, cambiar o eliminar se pide tu contraseña de administrador. Tras 5 intentos fallidos el acceso se bloquea un rato.</p>
+ ${USERS.map((x,i)=>`<div class="row"><div style="min-width:0"><div class="t">${I(RI[x.r],18)} ${esc(x.n)}</div><div class="mut">@${esc(x.u)} · ${ROLES[x.r]}</div><div class="mut ${x.w?"warn":""}">${x.w?"Contraseña débil: cámbiala":"Protegido"}</div></div><div style="display:flex;gap:6px"><button class="s" data-uc="${i}">Contraseña</button>${x!==cu?`<button class="s" data-ud="${i}" title="Eliminar usuario">${I("trash",16)}</button>`:""}</div></div>`).join("")}
+ <button class="p" id="un-new" style="width:100%;margin-top:10px">${I("plus",18)} Nuevo usuario</button></div>`}
+function usrBind(){$("#un-new").onclick=()=>usrSheet(-1);
+ document.querySelectorAll("[data-uc]").forEach(b=>b.onclick=()=>usrSheet(+b.dataset.uc));
+ document.querySelectorAll("[data-ud]").forEach(b=>b.onclick=()=>{const x=USERS[+b.dataset.ud];if(!x||x===cu)return;if(x.r==="admin"&&USERS.filter(y=>y.r==="admin").length<2){alert("Debe quedar al menos un administrador.");return}
+  if(confirm("¿Eliminar al usuario "+x.n+" (@"+x.u+")? No podrá volver a entrar.")){USERS.splice(+b.dataset.ud,1);sv(KU,USERS);ajustes()}})}
+function genPass(){const L="abcdefghjkmnpqrstuvwxyz",U="ABCDEFGHJKLMNPQRSTUVWXYZ",N="23456789",A=L+U+N,r=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};let s=L[r(L.length)]+U[r(U.length)]+N[r(N.length)];while(s.length<10)s+=A[r(A.length)];return[...s].sort(()=>r(3)-1).join("")}
+function usrSheet(i){const nw=i<0,x=nw?null:USERS[i];if(!nw&&!x)return;const d=document.createElement("div");d.className="sheet";
+ d.innerHTML=`<div><b style="font-size:18px">${nw?"Nuevo usuario":"Contraseña de "+esc(x.n)}</b>${nw?"":`<p class="mut">@${esc(x.u)} · ${ROLES[x.r]}</p>`}<br>
+ ${nw?`<label>Nombre completo</label><input id="u-n" maxlength="60" autocomplete="off"><label>Usuario</label><input id="u-u" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" maxlength="20"><label>Perfil</label><select id="u-r">${Object.keys(ROLES).map(r=>`<option value="${r}"${r==="rrhh"?" selected":""}>${ROLES[r]}</option>`).join("")}</select>`:""}
+ <label>${nw?"Contraseña":"Contraseña nueva"} (mínimo 8, con letras y números)</label><input id="u-p" type="password" autocomplete="new-password"><label>Repite la contraseña</label><input id="u-p2" type="password" autocomplete="new-password">
+ <button class="s" id="u-g" style="width:100%">Generar una contraseña segura</button><p id="u-i" class="mut"></p>
+ <label>Tu contraseña de administrador</label><input id="u-a" type="password" autocomplete="current-password"><p id="um" class="warn"></p>
+ <div class="grid"><button class="s" id="u-x">Cancelar</button><button class="p" id="u-ok">${I("save",18)} Guardar</button></div></div>`;
+ document.body.appendChild(d);$("#u-x").onclick=()=>d.remove();
+ $("#u-g").onclick=()=>{const g=genPass();$("#u-p").type=$("#u-p2").type="text";$("#u-p").value=$("#u-p2").value=g;$("#u-i").textContent="Anótala y entrégasela al usuario: después no se puede volver a ver."};
+ $("#u-ok").onclick=async()=>{const m=$("#um"),p=$("#u-p").value,lk=lockMsg();if(lk){m.textContent=lk;return}
+  if(!await chk($("#u-a").value,cu.h)){m.textContent=lockFail().replace("Usuario o contraseña incorrectos","Tu contraseña de administrador no es correcta");return}
+  let u,n,r;if(nw){n=$("#u-n").value.trim();u=normU($("#u-u").value);r=$("#u-r").value;if(!n){m.textContent="Escribe el nombre.";return}
+   const e=usrErr(u);if(e){m.textContent=e;return}if(USERS.some(y=>y.u===u)){m.textContent="Ese usuario ya existe.";return}if(!ROLES[r]){m.textContent="Elige un perfil.";return}}else u=x.u;
+  const e=passErr(p,u);if(e){m.textContent=e;return}if(p!==$("#u-p2").value){m.textContent="Las contraseñas no coinciden.";return}
+  const h=await hashN(p);sv("pn_lock",{n:0,u:0});
+  if(nw)USERS.push({u,n,r,h});else{x.h=h;delete x.w}
+  sv(KU,USERS);d.remove();ajustes();alert(nw?"Usuario @"+u+" creado.":"Contraseña de @"+u+" actualizada.")}}
+
+function imp(buf,name){
+ const nm=XLSX.read(buf,{type:"array",bookSheets:true}).SheetNames;if(nm.includes("BASE DE DATOS")){const wb=XLSX.read(buf,{type:"array",sheets:nm.filter(n=>/BASE DE DATOS|^PRENOMINAS|DEJADO|PLUR|APOYO/i.test(n))});impPlantilla(wb,name);return}const wb=XLSX.read(buf,{type:"array"}),ws=wb.Sheets["Pre_nomina"];
+ if(!ws){$("#fm").textContent="No encontré la hoja Pre_nomina.";return}
+ const R=XLSX.utils.sheet_to_json(ws,{header:1,defval:""}),hi=R.findIndex(r=>r.map(x=>String(x).trim()).includes("Nombre y apellidos"));
+ if(hi<0){$("#fm").textContent="No encontré la fila de encabezados.";return}
+ const H=R[hi].map(x=>String(x).trim()),ix=n=>H.indexOf(n);
+ const m={area:"Área",carne:"Carné",nom:"Nombre y apellidos",cargo:"Cargo",sal:"Salario escala",h:"Horas a pagar",hv:"Horas vacac.",n1:"H. noct. 0.6",n2:"H. noct. 1.15",c1:"H. CLA 0.6",c2:"H. CLA 1.15",hf:"H. feriadas (HF)",hh:"H. habilit. (HH)",ap:"Apoyo (monto del archivo)"};
+ const txt=["area","carne","nom","cargo"];
+ const E=R.slice(hi+1).filter(r=>String(r[ix("Nombre y apellidos")]).trim()).map(r=>{const e={};for(const k in m){const v=r[ix(m[k])];e[k]=txt.includes(k)?String(v??"").trim():num(v)}return e});
+ const P=XLSX.utils.sheet_to_json(wb.Sheets["Parametros"]||{},{header:1,defval:""}).filter(r=>typeof r[1]==="number").map(r=>r[1]);
+ if(P.length>=8)D.par={base:P[0],pv:P[1]?1:0,c:P.slice(2,8)};
+ D.emps=E;D.file=name;sv(K,D);tab="res";shell()}
+
+let PER=D.per||"Noviembre 2026";
+const rows=()=>D.emps.map(e=>({e,c:calc(e)}));
+function prt(h){let p=$("#pr");if(!p){p=document.createElement("div");p.id="pr";document.body.appendChild(p)}p.innerHTML=h;setTimeout(()=>window.print(),80)}
+function recibo(e){const c=calc(e),L=[["Salario escala",money(e.sal)],["Horas a pagar",e.h||0],["Horas vacac.",e.hv||0],["Nocturnas 0.6 / 1.15",(e.n1||0)+" / "+(e.n2||0)],["CLA 0.6 / 1.15",(e.c1||0)+" / "+(e.c2||0)],["Feriadas / Habilit.",(e.hf||0)+" / "+(e.hh||0)],["CM / AI / LIC (h)",(e.cm||0)+" / "+(e.ai||0)+" / "+(e.lic||0)],["Salario básico",money(c.b)],["Vacaciones",money(c.v)],["Suplementos",money(c.s)],["Apoyo",money(c.ap)],["Plur empleo",money(c.pe)],["Dejado de pagar",money(c.sd)]];
+ return `<div class="rb"><h2>${esc(D.cfg.emp?D.cfg.emp+" · ":"")}Pre-nómina · ${PER}</h2><p><b>${esc(e.nom)}</b> · ${esc(e.cargo)} · ${esc(e.area)} · Cód. ${esc(codOf(e)||"—")} · Carné ${esc(mask(e.carne))}</p><table class="r2"><tr>${L.map(r=>`<th>${r[0]}</th>`).join("")}<th class="tot">Total a pagar</th></tr><tr>${L.map(r=>`<td>${r[1]}</td>`).join("")}<td class="tot">${money(c.tot)}</td></tr></table></div>`}
+function generar(){
+ if(!D.emps.length){$("#m").innerHTML=empty();return}
+ const R=rows(),T=R.reduce((a,r)=>a+r.c.tot,0),z=false;
+ $("#m").innerHTML=`<div class="card"><b>Generar pre-nómina ${PER}</b><p class="mut">${R.length} trabajadores · Total ${money(T)}</p>${z?'<p class="warn">Las horas feriadas siguen con coeficiente 0. Configúralos en Parámetros si aplican.</p>':""}
+ <button class="p" id="g1">Pre-nómina general (PDF)</button><br><br><button class="p" id="g2">Todos los recibos (PDF)</button><br><br><button class="s" style="width:100%" id="g3">Descargar Excel calculado</button><br><br><button class="s" style="width:100%" id="g4">Encabezado y firmas del documento</button>
+ <p class="mut">Para un recibo individual, abre al trabajador en Equipo y toca “Recibo PDF”. En el diálogo de impresión elige “Guardar como PDF”.</p></div>`;
+ $("#g1").onclick=()=>prt(hdrHTML()+`<h2>Pre-nómina general · ${PER}</h2><table class="pg"><thead><tr><th>Nombre</th><th>Código</th><th>Cargo</th><th>Área</th><th>Carné</th><th class="n">Salario escala</th><th class="n">H. a pagar</th><th class="n">H. vacac.</th><th class="n">Noct. 0.6 / 1.15</th><th class="n">CLA 0.6 / 1.15</th></tr><tr><th>Feriadas (HF)</th><th></th><th class="n">Habilit. (HH)</th><th class="n">Básico</th><th class="n">Vacaciones</th><th class="n">Suplementos</th><th class="n">Apoyo</th><th class="n">Plur empleo</th><th class="n">Dejado de pagar</th><th class="n">Total</th></tr></thead>${R.map(({e,c})=>`<tbody><tr><td>${esc(e.nom)}</td><td>${esc(codOf(e))}</td><td>${esc(e.cargo)}</td><td>${esc(e.area)}</td><td>${esc(mask(e.carne))}</td><td class="n">${money(e.sal)}</td><td class="n">${e.h||0}</td><td class="n">${e.hv||0}</td><td class="n">${(e.n1||0)+" / "+(e.n2||0)}</td><td class="n">${(e.c1||0)+" / "+(e.c2||0)}</td></tr><tr><td class="n">${e.hf||0}</td><td></td><td class="n">${e.hh||0}</td><td class="n">${money(c.b)}</td><td class="n">${money(c.v)}</td><td class="n">${money(c.s)}</td><td class="n">${money(c.ap)}</td><td class="n">${money(c.pe)}</td><td class="n">${money(c.sd)}</td><td class="n">${money(c.tot)}</td></tr></tbody>`).join("")}<tfoot><tr><th colspan="9">Total</th><th class="n">${money(T)}</th></tr></tfoot></table>`+firmasHTML());
+ $("#g2").onclick=()=>prt(R.map(r=>recibo(r.e)).join(""));$("#g4").onclick=hdrSheet;
+ $("#g3").onclick=()=>{const A=[["Código","Área","Carné","Cuenta bancaria","Nombre","Cargo","Salario escala","Horas a pagar","Horas vacac.","Salario básico","Vacaciones","Suplementos","Apoyo","Plur. empleo + dejado de pagar","Total"],...R.map(({e,c})=>[codOf(e),e.area,mask(e.carne),e.cta?mask(e.cta):"",e.nom,e.cargo,e.sal,e.h,e.hv,+c.b.toFixed(2),+c.v.toFixed(2),+c.s.toFixed(2),+c.ap.toFixed(2),+(c.pe+c.sd).toFixed(2),+c.tot.toFixed(2)])];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(A),"Pre_nomina_calculada");XLSX.writeFile(wb,"Pre-nomina_"+PER.replace(" ","_")+"_calculada.xlsx")}}
+
+let sk="",sd=1;
+function cols(){const m=canMoney();return[
+ ["nom","Nombre",0,0,e=>e.nom],["cod","Código",0,0,e=>codOf(e)],["area","Área",0,0,e=>e.area],["cargo","Cargo",0,0,e=>e.cargo],["carne","Carné",0,0,e=>mask(e.carne)],["cta","Cuenta bancaria",0,0,e=>e.cta?mask(e.cta):""],["ct","Contrato",0,0,e=>e.ct?"Sí":""],
+ ...(m?[["sal","Salario escala",1,1,e=>e.sal]]:[]),
+ ["h","Horas",1,0,e=>e.h],["hv","H. vac.",1,0,e=>e.hv],["cm","CM",1,0,e=>e.cm],["ai","AI",1,0,e=>e.ai],["lic","LIC",1,0,e=>e.lic],["n1","Noct 0.6",1,0,e=>e.n1],["n2","Noct 1.15",1,0,e=>e.n2],["c1","CLA 0.6",1,0,e=>e.c1],["c2","CLA 1.15",1,0,e=>e.c2],["hf","HF",1,0,e=>e.hf],["hh","HH",1,0,e=>e.hh],
+ ...(m?[["ap","Apoyo",1,1,(e,c)=>c.ap],["pe","Plur empleo",1,1,(e,c)=>c.pe],["sd","Dejado pagar",1,1,(e,c)=>c.sd],["b","Básico",1,1,(e,c)=>c.b],["v","Vacac.",1,1,(e,c)=>c.v],["s","Suplem.",1,1,(e,c)=>c.s],["tot","Total",1,1,(e,c)=>c.tot]]:[])]}
+function tabla(){
+ if(!D.emps.length){$("#m").innerHTML=empty();return}
+ $("#m").innerHTML=`<input id="q" type="search" placeholder="Buscar por nombre, código, cargo o área" value="${esc(q)}"><div class="card" style="padding:0"><div class="tw" id="tw"></div></div><p class="mut" id="tc"></p>`;
+ $("#q").oninput=e=>{q=e.target.value;pintar()};pintar()}
+function pintar(){
+ const C=cols(),s=q.toLowerCase().trim();
+ const L=D.emps.map((e,i)=>({e,c:calc(e),i})).filter(({e})=>hit(e,s," "+mask(e.carne)));
+ const col=C.find(x=>x[0]===sk);
+ if(col)L.sort((a,b)=>{const x=col[4](a.e,a.c),y=col[4](b.e,b.c);return(col[2]?(x||0)-(y||0):String(x).localeCompare(String(y),"es"))*sd});
+ const f=(c,v)=>c[3]?money(v):c[2]?(+(v||0).toFixed(2)):esc(v);
+ $("#tw").innerHTML=`<table class="db"><thead><tr>${C.map(c=>`<th data-k="${c[0]}" class="${c[2]?"n":""}">${c[1]}${sk===c[0]?(sd>0?" ▲":" ▼"):""}</th>`).join("")}</tr></thead><tbody>${L.map(({e,c,i})=>`<tr data-i="${i}">${C.map(x=>`<td class="${x[2]?"n":""}">${f(x,x[4](e,c))}</td>`).join("")}</tr>`).join("")}</tbody><tfoot><tr>${C.map((x,j)=>`<td class="${x[2]?"n":""}">${j===0?"Total ("+L.length+")":x[2]&&x[0]!=="sal"?f(x,L.reduce((a,r)=>a+(x[4](r.e,r.c)||0),0)):""}</td>`).join("")}</tr></tfoot></table>`;
+ $("#tc").textContent=L.length+" de "+D.emps.length+" trabajadores · toca un encabezado para ordenar y una fila para abrirla.";
+ document.querySelectorAll("#tw th").forEach(h=>h.onclick=()=>{const k=h.dataset.k;if(sk===k)sd=-sd;else{sk=k;sd=1}pintar()});
+ document.querySelectorAll("#tw tbody tr").forEach(r=>r.onclick=()=>edit(+r.dataset.i))}
+
+function grupos(){const G={};D.emps.forEach(e=>{const a=e.area||"Sin área",c=e.cargo||"Sin cargo";G[a]=G[a]||{};G[a][c]=G[a][c]||[];G[a][c].push(e)});
+ return Object.keys(G).sort((x,y)=>x.localeCompare(y,"es")).map(a=>({a,C:Object.keys(G[a]).sort((x,y)=>x.localeCompare(y,"es")).map(c=>({c,L:G[a][c].slice().sort((x,y)=>x.nom.localeCompare(y.nom,"es"))}))}))}
+function plantilla(){
+ if(!D.emps.length){$("#m").innerHTML=empty();return}
+ const G=grupos(),m=canMoney(),nc=G.reduce((a,g)=>a+g.C.length,0);
+ $("#m").innerHTML=`<div class="card"><div class="mut">Plantilla de personal</div><div class="big">${D.emps.length}</div><div class="mut">trabajadores · ${G.length} áreas · ${nc} cargos</div><br>${canPeople()?'<button class="p" id="pa" style="margin-bottom:10px">Añadir trabajador</button>':""}<div class="grid"><button class="s" id="p1">PDF</button><button class="s" id="p2">Excel</button></div></div>`+
+ G.map(g=>`<div class="card"><div class="row"><b>${esc(g.a)}</b><b class="r">${g.C.reduce((a,x)=>a+x.L.length,0)}</b></div>${g.C.map(x=>`<div class="row" style="display:block"><div class="t" style="white-space:normal">${esc(x.c)} · ${x.L.length}</div><div class="mut">${x.L.map(e=>`<a data-i="${D.emps.indexOf(e)}" style="color:var(--acc);text-decoration:underline">${esc(e.nom)}</a>`).join(", ")}</div></div>`).join("")}</div>`).join("");
+ $("#pa")&&($("#pa").onclick=nuevo);document.querySelectorAll("#m [data-i]").forEach(a=>a.onclick=()=>edit(+a.dataset.i));
+ $("#p1").onclick=()=>prt(`<h2>Plantilla de personal · ${PER}</h2><table><tr><th>Área</th><th>Cargo</th><th>Nombre y apellidos</th><th>Código</th><th>Carné</th>${m?'<th class="n">Salario escala</th>':""}</tr>${G.map(g=>g.C.map(x=>x.L.map(e=>`<tr><td>${esc(g.a)}</td><td>${esc(x.c)}</td><td>${esc(e.nom)}</td><td>${esc(codOf(e))}</td><td>${esc(mask(e.carne))}</td>${m?`<td class="n">${money(e.sal)}</td>`:""}</tr>`).join("")).join("")+`<tr><th colspan="${m?6:5}">${esc(g.a)}: ${g.C.reduce((a,x)=>a+x.L.length,0)} trabajadores</th></tr>`).join("")}<tr><th colspan="${m?6:5}">Total plantilla: ${D.emps.length}</th></tr></table>`);
+ $("#p2").onclick=()=>{const A=[["Área","Cargo","Nombre y apellidos","Código","Carné",...(m?["Salario escala"]:[])]];G.forEach(g=>g.C.forEach(x=>x.L.forEach(e=>A.push([g.a,x.c,e.nom,codOf(e),mask(e.carne),...(m?[e.sal]:[])]))));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(A),"Plantilla");XLSX.writeFile(wb,"Plantilla_personal.xlsx")}}
+
+const canPeople=()=>role==="rrhh"||role==="admin";
+function dls(){const u=k=>[...new Set(D.emps.map(e=>e[k]).filter(Boolean))].sort().map(v=>`<option value="${esc(v)}">`).join("");return `<datalist id="dl-area">${u("area")}</datalist><datalist id="dl-cargo">${u("cargo")}</datalist>`}
+function personal(e){const a=role==="admin";return `<div class="card"><b>Datos del trabajador</b><label>Nombre y apellidos</label><input data-s="nom" value="${esc(e.nom)}"><label>Área</label><input data-s="area" list="dl-area" value="${esc(e.area)}"><label>Cargo</label><input data-s="cargo" list="dl-cargo" value="${esc(e.cargo)}"><label>Código (5 últimos dígitos del carné)</label><input data-s="cod" inputmode="numeric" maxlength="5" autocomplete="off" value="${esc(codOf(e))}"${carneOk(e.carne)?" readonly":""}>${codDup().has(codOf(e))?'<p class="warn">Otro trabajador tiene este mismo código.</p>':""}${a?`<label>Carné</label><input data-s="carne" value="${esc(e.carne)}"><label>Cuenta bancaria estandarizada</label><input data-s="cta" inputmode="numeric" autocomplete="off" value="${esc(e.cta||"")}"><label>Salario escala</label><input data-f="sal" type="number" inputmode="decimal" min="0" value="${e.sal||""}">`:""}<button class="s" id="del" style="width:100%">Eliminar trabajador</button>${dls()}</div>`}
+function ap_(d,e){d.querySelectorAll("[data-f]").forEach(x=>{e[x.dataset.f]=num(x.value)});d.querySelectorAll("[data-s]").forEach(x=>{const v=x.value.trim(),k=x.dataset.s;if(k==="nom"&&!v)return;if(k==="cod"){if(x.readOnly)return;if(v&&!/^\d{1,5}$/.test(v))return;e.cod=v?v.padStart(5,"0"):"";return}e[k]=k==="cta"?v.replace(/\D/g,""):v})}
+function nuevo(){
+ const a=role==="admin",d=document.createElement("div");d.className="sheet";
+ d.innerHTML=`<div><b style="font-size:18px">Añadir trabajador</b><br><br><label>Nombre y apellidos *</label><input id="n-nom"><label>Área</label><input id="n-area" list="dl-area"><label>Cargo</label><input id="n-cargo" list="dl-cargo"><label>Código (5 últimos dígitos del carné)</label><input id="n-cod" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="${a?"Se llena solo al escribir el carné":"5 dígitos"}">${a?`<label>Carné</label><input id="n-carne"><label>Cuenta bancaria estandarizada</label><input id="n-cta" inputmode="numeric" autocomplete="off"><label>Salario escala</label><input id="n-sal" type="number" inputmode="decimal" min="0">`:""}<label>Horas a pagar</label><input id="n-h" type="number" inputmode="decimal" min="0">${dls()}<p id="n-m" class="warn"></p><div class="grid"><button class="s" id="n-x">Cancelar</button><button class="p" id="n-ok">Añadir</button></div></div>`;
+ document.body.appendChild(d);
+ const cn=$("#n-carne"),cc=$("#n-cod");if(cn)cn.oninput=()=>{if(carneOk(cn.value)){cc.value=cod5(cn.value);cc.readOnly=true}else cc.readOnly=false};
+ $("#n-x").onclick=()=>d.remove();
+ $("#n-ok").onclick=()=>{const g=i=>$("#"+i)?$("#"+i).value.trim():"",nom=g("n-nom");
+  if(!nom){$("#n-m").textContent="Escribe el nombre.";return}
+  if(D.emps.some(e=>e.nom.toLowerCase()===nom.toLowerCase())&&!confirm("Ya existe un trabajador con ese nombre. ¿Añadirlo de todos modos?"))return;
+  const car=g("n-carne"),cdr=g("n-cod");if(cdr&&!/^\d{1,5}$/.test(cdr)){$("#n-m").textContent="El código debe tener hasta 5 dígitos.";return}
+  const cdf=carneOk(car)?cod5(car):(cdr?cdr.padStart(5,"0"):"");
+  if(cdf&&D.emps.some(x=>codOf(x)===cdf)&&!confirm("Ya hay un trabajador con el código "+cdf+". ¿Añadirlo de todos modos?"))return;
+  D.emps.push({area:g("n-area"),carne:car,cod:carneOk(car)?"":cdf,cta:g("n-cta").replace(/\D/g,""),nom,cargo:g("n-cargo"),sal:num(g("n-sal")),h:num(g("n-h")),hv:0,n1:0,n2:0,c1:0,c2:0,hf:0,hh:0,ap:0});
+  sv(K,D);d.remove();shell()}}
+
+const MES=["","Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+const nn=s=>String(s==null?"":s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim().toLowerCase();
+const isN=v=>typeof v==="number"&&isFinite(v);
+function parsePl(R,names){
+ const pm=names.map(n=>{const m=/^PRENOMINAS\s*(\d+)$/i.exec(n.trim());return m?[+m[1],n]:null}).filter(Boolean).sort((a,b)=>b[0]-a[0]);
+ const pick=pm.find(([m,n])=>R(n).some((r,i)=>i>5&&isN(r[0])&&isN(r[5])&&r[5]>0));
+ if(!pick)throw new Error("no hay una hoja PRENOMINAS con horas cargadas");
+ const mes=pick[0],sn=pick[1],ex=new RegExp("(^|\\D)"+mes+"$");
+ const fnd=k=>names.find(n=>n.toUpperCase().includes(k)&&ex.test(n.trim()));
+ let yr=2026;R(sn).slice(0,3).forEach(r=>r.forEach(c=>{const m=/Periodo\s*\d+\/(\d{4})/.exec(String(c));if(m)yr=+m[1]}));
+ const hdr=n=>{const X=R(n),h=X.findIndex(r=>String(r[0]).trim()==="CODIGOS");return h<0?{H:[],rows:[]}:{H:X[h].map(c=>String(c).trim()),rows:X.slice(h+1)}};
+ const B=R("BASE DE DATOS"),bh=B.findIndex(r=>r.some(c=>String(c).trim()==="NOMBRE Y APELLIDOS"));
+ if(bh<0)throw new Error("no encontré la hoja BASE DE DATOS");
+ const BH=B[bh].map(x=>String(x).trim()),ix=k=>BH.indexOf(k),E=[],M=new Map();
+ const CM=new Map(),tk=s=>nn(s).split(" ").filter(w=>w.length>1).map(w=>w.slice(0,4)),sim=(x,y)=>{const Y=tk(y);return tk(x).filter(w=>Y.includes(w)).length};
+ const get=(nom,cod,area)=>{const k=nn(nom);let e=M.get(k);
+  if(!e&&cod!==""&&cod!=null){const c=CM.get(String(cod));if(c&&c.length===1&&sim(c[0].nom,nom)>=2){e=c[0];M.set(k,e)}}
+  if(!e){e={area:String(area||"").trim(),carne:"",nom:String(nom).trim(),cargo:"",cod:cod||"",edad:0,sex:"",sal:0,h:0,hv:0,n1:0,n2:0,c1:0,c2:0,hf:0,hh:0,ap:0,cm:0,ai:0,lic:0,ct:0,pes:0,peh:0,pec:"",sd:0,sdn:""};M.set(k,e);E.push(e)}return e};
+ B.slice(bh+1).forEach(r=>{const nom=String(r[ix("NOMBRE Y APELLIDOS")]).trim();if(!nom)return;
+  const e=get(nom,r[ix("CODIGOS")],r[ix("DEPARTAMENTO")]);
+  let c=String(r[ix("CARNET DE ID")]).trim();if(/^\d+$/.test(c)&&c.length<11)c=c.padStart(11,"0");
+  const ck=String(r[ix("CODIGOS")]);if(!CM.has(ck))CM.set(ck,[]);CM.get(ck).push(e);
+  e.carne=c;e.cargo=String(r[ix("CARGO")]).trim();e.edad=num(r[ix("EDAD")]);e.sex=String(r[ix("SEXO")]).trim();e.sal=num(r[ix("SALARIO")])});
+ const ok=r=>isN(r[0])&&String(r[1]).trim();
+ const per=(n,ct)=>{const {H,rows}=hdr(n),c=k=>H.indexOf(k),i1=ct?H.lastIndexOf("0.6"):c("060"),i2=ct?H.lastIndexOf("1.15"):c("115");
+  rows.forEach(r=>{if(!ok(r))return;const e=get(r[1],r[0],r[2]);if(!e.cod)e.cod=r[0];
+   const s=num(r[c("SALARIO")]);if(s>0)e.sal=s;
+   e.h=num(r[c("H.T")]);e.hh=num(r[c("H.H")]);e.cm=num(r[c("CM")]);e.ai=num(r[c("AI")]);e.lic=num(r[c("LIC")]);e.hv=num(r[c("VAC")]);e.c1=num(r[i1]);e.c2=num(r[i2]);if(ct)e.ct=1})};
+ per(sn,0);const cn=fnd("CONTRATOS");if(cn)per(cn,1);
+ const pl=fnd("PLUR");if(pl){const {H,rows}=hdr(pl);rows.forEach(r=>{if(!ok(r))return;const e=get(r[1],r[0],r[2]);e.pes=num(r[H.indexOf("SALARIO")]);e.peh=num(r[H.indexOf("H.T")]);e.pec=String(r[H.findIndex(x=>x.startsWith("PLUR"))]||"").trim()})}
+ const sp=fnd("DEJADO");if(sp){const {H,rows}=hdr(sp),C={};rows.forEach(r=>{if(ok(r)){const e=get(r[1],r[0],r[2]);e.sd=num(r[H.indexOf("DEVENGADO")]);e.sds=num(r[H.indexOf("SALARIO")]);e.sdh=num(r[H.indexOf("H.T")]);C[r[0]]=e}else{const m=/^(\d+)\s*:\s*(.+)$/.exec(String(r[0]).trim());if(m&&C[m[1]])C[m[1]].sdn=m[2].trim()}})}
+ const ap=fnd("APOYO");if(ap){const {H,rows}=hdr(ap),di=H.indexOf("DEVENGADO"),ip=H.indexOf("PLAN"),ir=H.indexOf("REAL");rows.forEach(r=>{if(!ok(r))return;const e=get(r[1],r[0],r[2]);e.ap=num(r[di]);e.apP=ip<0?0:num(r[ip]);e.apR=ir<0?0:num(r[ir])})}
+ return{emps:E,label:MES[mes]+" "+yr}}
+function impPlantilla(wb,name){
+ const R=n=>wb.Sheets[n]?XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:""}):[];
+ const r=parsePl(R,Object.keys(wb.Sheets));if(D.emps.length&&r.label!==PER&&!(D.hist||{})[mk()])archive();
+ D.par={base:190.6,bc:190.4,ap1:.15,ap2:.2,pv:0,c:(D.par&&D.par.c)||[.6,1.15,0,0,0,1.25],nocFix:1,hhFix:1};D.emps=r.emps;D.file=name;D.per=r.label;PER=r.label;sv(K,D);tab="res";shell()}
+
+/* ===== Asistencia por días ===== */
+const DS=["D","L","M","X","J","V","S"],f2=v=>+(v||0).toFixed(2);
+let asT;
+const ak=e=>nn(e.nom);
+function pdias(){const m=MES.findIndex(x=>x&&String(PER).toLowerCase().startsWith(x.toLowerCase())),y=+((/\d{4}/.exec(PER)||[2026])[0]);const mm=m>0?m:11;return{m:mm,y,n:new Date(y,mm,0).getDate()}}
+function asM(){D.asis=D.asis||{};const ks=Object.keys(D.asis);if(ks.length&&ks.some(k=>!/^\d{4}-\d{2}$/.test(k))){const o=D.asis;D.asis={};D.asis[mk()]=o}return D.asis[mk()]=D.asis[mk()]||{}}
+function asRow(e){return asM()[ak(e)]||{}}
+/* ===== Código del trabajador (5 últimos dígitos del carné) y reglas de asistencia tomadas de la planilla ===== */
+const AS_COD=["V","CM","LIC","AI","TM","B","CAL"],AS_TURNOS=[4,5,7,8,9,12];
+const cod5=c=>{const d=String(c==null?"":c).replace(/\D/g,"");return d.length>=5?d.slice(-5):""};
+const carneOk=c=>/^\d{11}$/.test(String(c==null?"":c).replace(/[\s.-]/g,""));
+const codOf=e=>{if(carneOk(e.carne))return cod5(e.carne);const o=String(e.cod==null?"":e.cod).replace(/\D/g,"");return o?o.slice(-5).padStart(5,"0"):""};
+function codDup(){const m=new Map(),s=new Set();D.emps.forEach(e=>{const c=codOf(e);if(c)m.set(c,(m.get(c)||0)+1)});m.forEach((n,c)=>{if(n>1)s.add(c)});return s}
+function hit(e,s,x){s=String(s||"").toLowerCase().trim();if(!s)return true;return(e.nom+" "+e.cargo+" "+e.area+" "+codOf(e)+(x||"")).toLowerCase().includes(s)}
+/* Un día vale: horas de 0 a 24, o un código (V, CM, LIC, AI, TM, B, CAL). Vacío o 0 = no trabajó. */
+function asParse(x){if(x==null)return{v:null};const s=String(x).trim();if(s===""||s==="0")return{v:null};const u=s.toUpperCase();if(AS_COD.includes(u))return{v:u};
+ if(/^\d+([.,]\d+)?$/.test(s)){const n=parseFloat(s.replace(",","."));if(n===0)return{v:null};if(n>24)return{err:"más de 24 horas"};return{v:Math.round(n*100)/100}}
+ return{err:"valor no permitido (usa horas de 0 a 24 o V, CM, LIC, AI, TM, B, CAL)"}}
+const asUsual=v=>AS_TURNOS.includes(v)||v===(D.jor||8);
+function asCheck(){const P=pdias(),dup=codDup(),R={sin:[],dup:[],car:[],inv:[],inus:[]};
+ D.emps.forEach(e=>{const c=codOf(e);if(!c)R.sin.push(e.nom);else if(dup.has(c))R.dup.push(c+" · "+e.nom);if(e.carne&&!carneOk(e.carne))R.car.push(e.nom+" ("+e.carne+")");
+  const r=asRow(e);for(const d in r){if(+d>P.n)continue;const p=asParse(r[d]);if(p.err)R.inv.push(e.nom+", día "+d+": «"+r[d]+"»");else if(typeof p.v==="number"&&!asUsual(p.v))R.inus.push(e.nom+", día "+d+": "+p.v+" h")}});
+ R.dup.sort();return R}
+function asVerify(){const R=asCheck(),li=(a,n)=>{n=n||8;return a.length?`<ul style="margin:6px 0 0 18px;padding:0">${a.slice(0,n).map(x=>`<li>${esc(x)}</li>`).join("")}${a.length>n?`<li>… y ${a.length-n} más</li>`:""}</ul>`:""};
+ const bl=(t,a)=>`<div class="card"><b>${t}</b> · <span class="${a.length?"warn":""}">${a.length}</span>${li(a)}</div>`;
+ shs(`<b style="font-size:18px">Verificación de condiciones · ${esc(PER)}</b><p class="mut">Reglas de la planilla: el código es de 5 dígitos (los 5 últimos del carné); cada día lleva horas de 0 a 24 o un código V, CM, LIC, AI, TM, B, CAL; las horas habituales son 4, 5, 7, 8, 9, 12 o la jornada.</p>
+ ${bl("Trabajadores sin código",R.sin)}${bl("Códigos repetidos entre trabajadores",R.dup)}${bl("Carnés incompletos o con letras",R.car)}${bl("Celdas inválidas",R.inv)}${bl("Horas fuera de los turnos habituales (aviso)",R.inus)}
+ <button class="s" data-cl style="width:100%">Cerrar</button>`)}
+function asTot(r,n){let h=0,d=0,cn=0;const c={};for(const k in r){if(+k>n)continue;const x=r[k];if(typeof x==="string"&&x){const u=x.toUpperCase();c[u]=(c[u]||0)+1;cn++;continue}const v=num(x);if(v>0){h+=v;d++}}return{h,d,c,cn}}
+function asL(){return D.emps.map((e,i)=>({e,i})).filter(({e})=>hit(e,q))}
+let asF=null;
+function asistencia(){
+ if(!D.emps.length){$("#m").innerHTML=empty();return}
+ D.asis=D.asis||{};
+ $("#m").innerHTML=`<div class="card"><b>Asistencia · ${esc(PER)}</b><div class="big" id="as-t">0 h</div><div class="mut" id="as-s"></div><div class="warn" id="as-v" style="margin-top:6px"></div></div>
+ <input id="q" type="search" placeholder="Buscar por nombre, código, cargo o área" value="${esc(q)}">
+ <div class="grid"><div><label>Horas por jornada</label><input id="as-j" type="number" inputmode="decimal" min="0" step="0.5" value="${D.jor||8}"></div><div style="align-self:end"><button class="s" id="as-f" style="width:100%;margin-bottom:10px">Llenar L–V vacíos</button></div></div>
+ <div class="mut" style="margin-bottom:4px">Toca una celda y escribe las horas (0–24), o toca un código para ponerlo:</div>
+ <div class="chips" id="as-c">${AS_COD.map(c=>`<button data-c="${c}">${c}</button>`).join("")}<button data-c="">Borrar</button></div>
+ <div class="card" style="padding:0"><div class="tw" id="as-w"></div></div>
+ <div class="grid"><button class="s" id="as-x">Excel (plantilla y análisis)</button><button class="s" id="as-p">PDF</button></div>
+ <button class="s" id="as-i" style="width:100%;margin-top:10px">Importar asistencia desde Excel</button><input id="as-if" type="file" accept=".xlsx,.xls,.xlsm" hidden><br>
+ <button class="s" id="as-k" style="width:100%;margin-top:10px">Verificar condiciones</button><br>
+ <button class="p" id="as-h">Pasar totales a «Horas a pagar»</button>
+ <p class="mut">Cada día lleva horas trabajadas o un código: V vacaciones, CM certificado médico, LIC licencia, AI ausencia injustificada (TM, B y CAL según la planilla). Los días, las horas, los códigos y los totales por día se suman solos. Las columnas sombreadas son sábado y domingo.</p>`;
+ $("#q").oninput=e=>{q=e.target.value;asPaint()};
+ $("#as-j").onchange=e=>{D.jor=num(e.target.value)||8;sv(K,D)};
+ $("#as-w").addEventListener("focusin",ev=>{if(ev.target.dataset&&ev.target.dataset.d)asF=ev.target});
+ $("#as-w").oninput=ev=>{const x=ev.target;if(!x.dataset||!x.dataset.d)return;const e=D.emps[+x.dataset.i],k=ak(e),p=asParse(x.value);
+  x.classList.toggle("bad",!!p.err);x.title=p.err||"";x.classList.toggle("cd",typeof p.v==="string");if(p.err)return;
+  const M=asM(),r=M[k]=M[k]||{};if(p.v==null)delete r[x.dataset.d];else r[x.dataset.d]=p.v;clearTimeout(asT);asT=setTimeout(()=>sv(K,D),400);asRefresh()};
+ $("#as-w").onchange=ev=>{const x=ev.target;if(!x.dataset||!x.dataset.d)return;const p=asParse(x.value),r=asRow(D.emps[+x.dataset.i]),o=r[x.dataset.d];
+  if(p.err){x.value=o==null?"":o;x.classList.remove("bad");x.title="";x.classList.toggle("cd",typeof o==="string");return}x.value=p.v==null?"":p.v};
+ document.querySelectorAll("#as-c button").forEach(b=>{b.onmousedown=ev=>ev.preventDefault();b.onclick=()=>{if(!asF||!document.body.contains(asF)){alert("Toca primero una celda de la tabla.");return}
+  asF.value=b.dataset.c;asF.dispatchEvent(new Event("input",{bubbles:true}));asF.dispatchEvent(new Event("change",{bubbles:true}))}});
+ $("#as-f").onclick=()=>{const P=pdias(),j=num($("#as-j").value)||8,L=asL();if(!confirm("Se pondrán "+j+" h en los días de lunes a viernes que estén vacíos de "+L.length+" trabajadores. ¿Continuar?"))return;
+  L.forEach(({e})=>{const k=ak(e),M=asM(),r=M[k]=M[k]||{};for(let d=1;d<=P.n;d++){const w=new Date(P.y,P.m-1,d).getDay();if(w>0&&w<6&&!r[d])r[d]=j}});sv(K,D);asPaint()};
+ $("#as-h").onclick=()=>{const P=pdias(),j=D.jor||8,L=asL().filter(({e})=>{const t=asTot(asRow(e),P.n);return t.d>0||t.cn>0});if(!L.length){alert("No hay horas registradas.");return}
+  const cc=L.some(({e})=>asTot(asRow(e),P.n).cn>0);
+  if(!confirm("Se reemplazará «Horas a pagar» de "+L.length+" trabajadores con el total de horas de asistencia."+(cc?"\nLos días con código actualizan H. vacac. (V), CM, AI y LIC a razón de "+j+" h por día, solo en quienes tengan esos códigos.":"")+"\n¿Continuar?"))return;
+  L.forEach(({e})=>{const t=asTot(asRow(e),P.n);e.h=f2(t.h);if(t.c.V)e.hv=f2(t.c.V*j);if(t.c.CM)e.cm=f2(t.c.CM*j);if(t.c.AI)e.ai=f2(t.c.AI*j);if(t.c.LIC)e.lic=f2(t.c.LIC*j)});sv(K,D);alert("Listo: "+L.length+" trabajadores actualizados.")};
+ $("#as-x").onclick=asXlsx;
+ $("#as-k").onclick=asVerify;
+ $("#as-i").onclick=()=>$("#as-if").click();
+ $("#as-if").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{asImport(ev.target.result)}catch(x){alert("No se pudo leer el Excel: "+x.message)}};r.readAsArrayBuffer(f);e.target.value=""};
+ $("#as-p").onclick=()=>{const A=asData();prt(`<style>@page{size:landscape}</style><h2>Asistencia por días · ${esc(PER)}</h2><table class="pa">${A.map((r,i)=>"<tr>"+r.map((c,j)=>(i===0||i===A.length-1?"<th":"<td")+(j>3?' class="n"':"")+">"+esc(c===0&&i&&i<A.length-1&&j>3?"":c)+(i===0||i===A.length-1?"</th>":"</td>")).join("")+"</tr>").join("")}</table>`)};
+ asPaint()}
+function asData(L0){const P=pdias(),L=L0||asL(),days=[...Array(P.n)].map((_,i)=>i+1),cd=Array(P.n+1).fill(0),ct={V:0,CM:0,LIC:0,AI:0};let H=0,Dd=0;
+ const rows=L.map(({e})=>{const r=asRow(e),t=asTot(r,P.n);H+=t.h;Dd+=t.d;days.forEach(d=>cd[d]+=num(r[d]));for(const k in ct)ct[k]+=t.c[k]||0;return[codOf(e),e.nom,e.area,e.cargo,...days.map(d=>r[d]||""),t.d,f2(t.h),t.c.V||0,t.c.CM||0,t.c.LIC||0,t.c.AI||0]});
+ return[["Código","Nombre","Área","Cargo",...days.map(d=>DS[new Date(P.y,P.m-1,d).getDay()]+" "+d),"Días trabajados","Total horas","V","CM","LIC","AI"],...rows,["","TOTAL ("+L.length+")","","",...days.map(d=>f2(cd[d])||""),Dd,f2(H),ct.V,ct.CM,ct.LIC,ct.AI]]}
+
+/* ===== Asistencia en Excel: plantilla con fórmulas, hoja de análisis e importación con validación ===== */
+function asXlsx(){const P=pdias(),n=P.n,j=D.jor||8,all=D.emps.map((e,i)=>({e,i})),A=asData(all),R=all.length,AO=4,wb=XLSX.utils.book_new(),ce=XLSX.utils.encode_cell,cl=XLSX.utils.encode_col,
+ wd=d=>new Date(P.y,P.m-1,d).getDay(),lab=[...Array(n)].map((_,i)=>wd(i+1)).filter(w=>w>0&&w<6).length,c1=cl(AO),c2=cl(AO+n-1),ws=XLSX.utils.aoa_to_sheet(A),dup=codDup();
+ const F=(r,c,f)=>{const o=ws[ce({r,c})]||{};ws[ce({r,c})]={t:"n",v:o.v===""||o.v==null?0:+o.v||0,f}};
+ for(let i=1;i<=R;i++){const rg=`${c1}${i+1}:${c2}${i+1}`;F(i,AO+n,`COUNTIF(${rg},">0")`);F(i,AO+n+1,`SUM(${rg})`);["V","CM","LIC","AI"].forEach((k,q2)=>F(i,AO+n+2+q2,`COUNTIF(${rg},"${k}")`))}
+ for(let c=AO;c<=AO+n+5;c++)F(R+1,c,`SUM(${cl(c)}2:${cl(c)}${R+1})`);
+ ws["!cols"]=[{wch:8},{wch:30},{wch:18},{wch:22},...Array(n).fill({wch:6}),{wch:10},{wch:10},{wch:5},{wch:5},{wch:5},{wch:5}];
+ const an=[["Código","Nombre","Área","Cargo","Días laborables (L–V)","Días trabajados","Faltas (laborables sin horas ni código)","Fines de semana trabajados","Horas totales","Promedio h por día trabajado","Horas sobre la jornada ("+j+" h)","V","CM","LIC","AI","Otros códigos","% asistencia","Verificación"]],T=[0,0,0,0,0,0,0,0,0,0];let pcS=0,pcN=0;
+ all.forEach(({e})=>{const r=asRow(e),c=codOf(e);let dt=0,fl=0,fs=0,ht=0,ex=0,lt=0,ju=0,iu=0,bc=0;const cc={V:0,CM:0,LIC:0,AI:0,O:0};
+  for(let d=1;d<=n;d++){const w=wd(d),lb=w>0&&w<6,p=asParse(r[d]);if(p.err){bc++;continue}
+   if(typeof p.v==="string"){if(p.v in cc)cc[p.v]++;else cc.O++;if(lb&&p.v!=="AI")ju++;continue}
+   if(p.v>0){dt++;ht+=p.v;if(lb)lt++;else fs++;if(p.v>j)ex+=p.v-j;if(!asUsual(p.v))iu++}else if(lb)fl++}
+  const den=lab-ju,pc=den>0?lt/den:0,vf=[];if(!c)vf.push("sin código");else if(dup.has(c))vf.push("código repetido");if(bc)vf.push("celdas inválidas: "+bc);if(iu)vf.push("horas fuera de turno habitual: "+iu);
+  an.push([c,e.nom,e.area,e.cargo,lab,dt,fl,fs,+f2(ht),dt?+f2(ht/dt):0,+f2(ex),cc.V,cc.CM,cc.LIC,cc.AI,cc.O,den>0?Math.round(pc*100)+"%":"—",vf.length?vf.join("; "):"OK"]);
+  T[0]+=dt;T[1]+=fl;T[2]+=fs;T[3]+=ht;T[4]+=ex;T[5]+=cc.V;T[6]+=cc.CM;T[7]+=cc.LIC;T[8]+=cc.AI;T[9]+=cc.O;if(den>0){pcS+=pc;pcN++}});
+ an.push(["","TOTAL / PROMEDIO","","",lab,T[0],T[1],T[2],+f2(T[3]),T[0]?+f2(T[3]/T[0]):0,+f2(T[4]),T[5],T[6],T[7],T[8],T[9],pcN?Math.round(pcS/pcN*100)+"%":"—",""]);
+ const wa=XLSX.utils.aoa_to_sheet(an);wa["!cols"]=[{wch:8},{wch:30},{wch:18},{wch:22},...Array(13).fill({wch:14}),{wch:40}];
+ const wi=XLSX.utils.aoa_to_sheet([["Período",String(PER)],["Días del mes",n],["Horas por jornada",j],[],["CONDICIONES PARA IMPORTAR (tomadas de la planilla de asistencia)"],
+  ["1. Usa la hoja «Asistencia» (o la hoja de registro de asistencia de la planilla) con la fila de títulos: Código, Nombre y los días del mes."],
+  ["2. Código: 5 dígitos, los 5 últimos del carné del trabajador. Si el archivo trae la columna Código, cada fila debe tener uno y coincidir con el de la nómina."],
+  ["3. Si un código está repetido en la nómina, el nombre decide a qué trabajador corresponde la fila."],
+  ["4. Cada día: horas de 0 a 24 (punto o coma decimal) o un código: V (vacaciones), CM (certificado médico), LIC (licencia), AI (ausencia injustificada), TM, B, CAL. Vacío o 0 significa que no trabajó. Se aceptan minúsculas."],
+  ["5. Las filas con alguna celda inválida, un código que no corresponde o un trabajador que no existe NO se importan: la página muestra el motivo y permite descargar el reporte."],
+  ["6. Las horas fuera de los turnos habituales (4, 5, 7, 8, 9, 12 h o la jornada) sí se importan y quedan marcadas en el análisis."],
+  ["7. No combines celdas ni insertes columnas entre los días. Los días que no existen en el mes se ignoran."],
+  ["8. Las columnas Días trabajados, Total horas, V, CM, LIC, AI y la fila TOTAL se recalculan; no se importan."],
+  ["9. El período de esta hoja debe coincidir con el activo en la página; si no, la página te pregunta antes de seguir."],
+  ["10. Importar reemplaza la asistencia del mes de los trabajadores que vengan en el archivo; los demás no se tocan."],
+  ["11. La hoja «Análisis» es solo de salida: se calcula desde «Asistencia» y no se importa."]]);wi["!cols"]=[{wch:30},{wch:40}];
+ XLSX.utils.book_append_sheet(wb,ws,"Asistencia");XLSX.utils.book_append_sheet(wb,wa,"Análisis");XLSX.utils.book_append_sheet(wb,wi,"Instrucciones");
+ XLSX.writeFile(wb,"Asistencia_"+String(PER).replace(" ","_")+".xlsx")}
+function asImport(buf){const P=pdias(),n=P.n,wb=XLSX.read(new Uint8Array(buf),{type:"array"}),
+ sn=wb.SheetNames.find(s=>s==="Asistencia")||wb.SheetNames.find(s=>/asist/.test(nn(s)))||wb.SheetNames[0],sh=wb.Sheets[sn],
+ a=XLSX.utils.sheet_to_json(sh,{header:1,defval:""}),NM=["nombre","nombres","nombre y apellidos"],hi=a.findIndex(r=>r.some(c=>NM.includes(nn(c))));
+ if(hi<0){alert("No encuentro la fila de títulos con «Nombre». Usa el Excel que descargas desde esta página o la hoja de registro de asistencia de la planilla.");return}
+ const H=a[hi],ni=H.findIndex(c=>NM.includes(nn(c))),ki=H.findIndex(c=>/^codigos?$/.test(nn(c))),cols=[],seen=new Set(),
+  ser=v=>{const x=new Date(Date.UTC(1899,11,30)+Math.round(v)*864e5);return{y:x.getUTCFullYear(),m:x.getUTCMonth()+1,d:x.getUTCDate()}};
+ H.forEach((c,ci)=>{let d=null;
+  if(c instanceof Date)d=(c.getFullYear()===P.y&&c.getMonth()+1===P.m)?c.getDate():null;
+  else if(typeof c==="number"&&c>30000&&c<80000){const s=ser(c);if(s.y===P.y&&s.m===P.m)d=s.d}
+  else if(typeof c==="number"&&Number.isInteger(c)&&c>=1&&c<=31)d=c;
+  else if(typeof c==="string"&&!/dias|horas|total/.test(nn(c))){const t=/(\d{1,2})\s*$/.exec(c);if(t)d=+t[1]}
+  if(d>=1&&d<=31&&!seen.has(d)){seen.add(d);cols.push([ci,d])}});
+ if(!cols.length){alert("No encuentro las columnas de los días de "+PER+" (1 a "+n+").");return}
+ const ip=wb.Sheets["Instrucciones"],pv=ip&&ip.B1?String(ip.B1.v):"";
+ if(pv&&pv!==String(PER)&&!confirm("El Excel es de «"+pv+"» y la página está en «"+PER+"». ¿Seguir con la revisión de todos modos?"))return;
+ const byCod=new Map(),byNom=new Map();
+ D.emps.forEach((e,i)=>{const x={i,c:codOf(e),k:nn(e.nom)};if(x.c){if(!byCod.has(x.c))byCod.set(x.c,[]);byCod.get(x.c).push(x)}if(!byNom.has(x.k))byNom.set(x.k,[]);byNom.get(x.k).push(x)});
+ const ok=[],bad=[],used=new Set();let out=0;
+ a.slice(hi+1).forEach((r,ri)=>{const fila=hi+ri+2,nm=String(r[ni]==null?"":r[ni]).trim(),cr=ki>=0?String(r[ki]==null?"":r[ki]).replace(/\D/g,""):"",cod=cr?cr.slice(-5).padStart(5,"0"):"";
+  if(/^total/i.test(nm)||(!nm&&!cod))return;
+  const has=cols.some(([ci])=>r[ci]!==""&&r[ci]!=null);let w=null,err="";
+  if(ki>=0){
+   if(!cod)err="la fila no tiene código";
+   else{const c=byCod.get(cod)||[];
+    if(c.length===1)w=c[0];
+    else if(c.length>1){const m=c.filter(x=>x.k===nn(nm));if(m.length===1)w=m[0];else err="el código "+cod+" está repetido en la nómina y el nombre no lo aclara"}
+    else{const m=byNom.get(nn(nm));err="el código "+cod+" no existe en la nómina"+(m?" (ese nombre tiene el código "+(m[0].c||"—")+")":"")}}
+  }else{const m=byNom.get(nn(nm))||[];if(m.length===1)w=m[0];else err=m.length>1?"nombre repetido: agrega la columna Código":"nombre no encontrado"}
+  if(!w&&!has)return;
+  const row={},er=err?[err]:[];let iu=0;
+  if(w&&used.has(w.i))er.push("el trabajador aparece dos veces en el archivo");
+  cols.forEach(([ci,d])=>{const x=r[ci];if(x===""||x==null)return;const p=asParse(x);if(p.err){er.push("día "+d+" «"+x+"»: "+p.err);return}if(p.v==null)return;if(d>n){out++;return}row[d]=p.v;if(typeof p.v==="number"&&!asUsual(p.v))iu++});
+  if(w&&!er.length){used.add(w.i);ok.push([w.i,row,iu])}else bad.push({fila,cod,nm,motivo:er.slice(0,3).join("; ")+(er.length>3?" …":"")})});
+ if(!ok.length&&!bad.length){alert("No encontré filas con trabajadores en el Excel.");return}
+ const iuT=ok.reduce((s,x)=>s+x[2],0);
+ const d=shs(`<b style="font-size:18px">Importar asistencia · ${esc(PER)}</b><p class="mut">Hoja «${esc(sn)}». Solo se importan las filas que cumplen las condiciones de la planilla.</p>
+  <div class="card"><b>${ok.length}</b> trabajadores se importarán (su asistencia del mes se reemplaza por la del Excel)${iuT?`<div class="mut">${iuT} celdas con horas fuera de los turnos habituales: se importan y quedan marcadas en el análisis.</div>`:""}${out?`<div class="mut">${out} celdas en días fuera del mes se ignoran.</div>`:""}${ki<0?'<div class="mut">El archivo no trae la columna Código: se identificó a cada trabajador por su nombre.</div>':""}</div>
+  ${bad.length?`<div class="card"><b class="warn">${bad.length}</b> filas NO cumplen y no se importan<div class="tw" style="max-height:220px;margin-top:8px"><table class="db"><thead><tr><th>Fila</th><th>Código</th><th>Nombre</th><th>Motivo</th></tr></thead><tbody>${bad.slice(0,50).map(x=>`<tr><td>${x.fila}</td><td>${esc(x.cod)}</td><td>${esc(x.nm)}</td><td style="white-space:normal">${esc(x.motivo)}</td></tr>`).join("")}</tbody></table></div>${bad.length>50?`<div class="mut">… y ${bad.length-50} más (están en el reporte)</div>`:""}</div>`:""}
+  <div class="grid"><button class="s" data-cl>Cancelar</button>${ok.length?`<button class="p" id="ai-ok">Importar ${ok.length}</button>`:""}</div>${bad.length?'<button class="s" id="ai-rp" style="width:100%;margin-top:8px">Descargar reporte de filas rechazadas</button>':""}`);
+ const b=d.querySelector("#ai-ok");if(b)b.onclick=()=>{const M=asM();ok.forEach(([i,row])=>M[ak(D.emps[i])]=row);sv(K,D);d.remove();asPaint();alert("Importación lista: "+ok.length+" trabajadores actualizados.")};
+ const rp=d.querySelector("#ai-rp");if(rp)rp.onclick=()=>{const w2=XLSX.utils.book_new();XLSX.utils.book_append_sheet(w2,XLSX.utils.aoa_to_sheet([["Fila","Código","Nombre","Motivo"],...bad.map(x=>[x.fila,x.cod,x.nm,x.motivo])]),"Rechazadas");XLSX.writeFile(w2,"Reporte_importacion_asistencia_"+String(PER).replace(" ","_")+".xlsx")}}
+function asPaint(){
+ const P=pdias(),L=asL(),days=[...Array(P.n)].map((_,i)=>i+1),dw=d=>new Date(P.y,P.m-1,d).getDay(),we=d=>dw(d)===0||dw(d)===6?"we":"",dup=codDup();
+ $("#as-w").innerHTML=`<table class="db as"><thead><tr><th style="cursor:default">Nombre</th>${days.map(d=>`<th class="n ${we(d)}" style="cursor:default;text-align:center">${DS[dw(d)]}<br>${d}</th>`).join("")}<th class="n" style="cursor:default">Días</th><th class="n tt" style="cursor:default">Horas</th></tr></thead>
+ <tbody>${L.map(({e,i})=>{const r=asRow(e),c=codOf(e);return`<tr data-i="${i}"><td>${esc(e.nom)}<div class="mut" style="font-size:11px">${c?"Cód. "+c+(dup.has(c)?" ⚠ repetido":""):"Sin código"}</div></td>${days.map(d=>`<td class="${we(d)}"><input type="text" inputmode="decimal" maxlength="5" autocomplete="off" autocapitalize="characters" class="${typeof r[d]==="string"?"cd":""}" data-i="${i}" data-d="${d}" value="${r[d]==null?"":esc(r[d])}"></td>`).join("")}<td class="n" data-rd></td><td class="n tt" data-rh></td></tr>`}).join("")}</tbody>
+ <tfoot><tr><td>Total (${L.length})</td>${days.map(d=>`<td class="n ${we(d)}" data-fd="${d}" style="text-align:center"></td>`).join("")}<td class="n" id="as-fd"></td><td class="n tt" id="as-fh"></td></tr></tfoot></table>`;
+ asRefresh()}
+function asRefresh(){
+ const P=pdias(),L=asL(),cd=Array(P.n+1).fill(0),cc={};let H=0,Dd=0,con=0,nc=0;
+ L.forEach(({e,i})=>{const r=asRow(e),t=asTot(r,P.n);H+=t.h;Dd+=t.d;nc+=t.cn;for(const k in t.c)cc[k]=(cc[k]||0)+t.c[k];if(t.d||t.cn)con++;for(const k in r)if(+k<=P.n)cd[k]+=num(r[k]);
+  const tr=document.querySelector('#as-w tr[data-i="'+i+'"]');if(tr){tr.querySelector("[data-rd]").textContent=t.d||"";tr.querySelector("[data-rh]").textContent=t.h?f2(t.h):""}});
+ document.querySelectorAll("#as-w [data-fd]").forEach(c=>c.textContent=f2(cd[c.dataset.fd])||"");
+ $("#as-fd").textContent=Dd;$("#as-fh").textContent=f2(H);
+ $("#as-t").textContent=f2(H)+" h";
+ $("#as-s").textContent=con+" de "+L.length+" trabajadores con registro · "+Dd+" jornadas · promedio "+(con?f2(H/con):0)+" h por trabajador · "+(Dd?f2(H/Dd):0)+" h por jornada"+(nc?" · códigos: "+Object.keys(cc).sort().map(k=>k+" "+cc[k]).join(", "):"");
+ const R=asCheck(),pr=[];if(R.sin.length)pr.push(R.sin.length+" sin código");if(R.dup.length)pr.push(R.dup.length+" con código repetido");if(R.inus.length)pr.push(R.inus.length+" celdas con horas fuera de turno habitual");
+ $("#as-v").textContent=pr.length?"⚠ "+pr.join(" · ")+" — toca «Verificar condiciones»":""}
+
+/* ===== PIN estricto ===== */
+const hx=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+async function kdf(s,salt){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(s),"PBKDF2",false,["deriveBits"]);return hx(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:new TextEncoder().encode(salt),iterations:150000},k,256))}
+async function hashN(s){try{const salt=hx(crypto.getRandomValues(new Uint8Array(16)));return"p2$"+salt+"$"+await kdf(s,salt)}catch(e){return"x"+s}}
+async function chk(s,st){if(!st)return false;if(st.startsWith("p2$")){const[,salt,h]=st.split("$");try{return await kdf(s,salt)===h}catch(e){return false}}return await hash(s)===st}
+function pinErr(v){if(!/^\d{6,12}$/.test(v))return"Usa solo números, de 6 a 12 dígitos.";const d=[...v].map(Number);if(new Set(d).size===1)return"No uses un solo dígito repetido.";
+ if(d.every((x,i)=>!i||x-d[i-1]===1)||d.every((x,i)=>!i||d[i-1]-x===1))return"No uses secuencias como 123456.";
+ for(let p=1;p<=v.length/2;p++)if(v.length%p===0&&v===v.slice(0,p).repeat(v.length/p))return"No uses un patrón repetido (como 121212).";return""}
+
+/* ===== Historial mensual ===== */
+let hmode="mes",hq="";
+const mk=()=>{const P=pdias();return P.y+"-"+String(P.m).padStart(2,"0")};
+const FL=["h","hv","n1","n2","c1","c2","hf","hh","cm","ai","lic","peh","ap","pes","sd"];
+function snap(){const P=pdias();return{key:mk(),label:PER,saved:Date.now(),emps:D.emps.map(e=>{const c=calc(e),r=asRow(e),t=asTot(r,P.n),o={nom:e.nom,area:e.area,cargo:e.cargo,carne:e.carne,cod:codOf(e),sal:e.sal||0,b:f2(c.b),v:f2(c.v),s:f2(c.s),tot:f2(c.tot),ad:t.d,ah:f2(t.h),as:Object.assign({},r)};FL.forEach(k=>o[k]=e[k]||0);o.ap=f2(c.ap);return o})}}
+function archive(){if(!D.emps.length)return false;D.hist=D.hist||{};const s=snap(),old=D.hist[s.key];D.hist[s.key]=s;try{localStorage.setItem(K,JSON.stringify(D));return true}catch(x){if(old)D.hist[s.key]=old;else delete D.hist[s.key];alert("No hay espacio en el navegador para guardar el historial.");return false}}
+const tm=s=>({n:s.emps.length,h:f2(s.emps.reduce((a,e)=>a+e.h,0)),ah:f2(s.emps.reduce((a,e)=>a+e.ah,0)),tot:f2(s.emps.reduce((a,e)=>a+e.tot,0))});
+function shs(html){const d=document.createElement("div");d.className="sheet";d.innerHTML="<div>"+html+"</div>";document.body.appendChild(d);d.querySelector("[data-cl]").onclick=()=>d.remove();return d}
+function historial(){
+ const H=D.hist||{},ks=Object.keys(H).sort().reverse(),m=canMoney(),cur=mk();
+ $("#m").innerHTML=`<div class="card"><div class="mut">Período en curso</div><div class="big">${esc(PER)}</div><div class="mut">${H[cur]?"Guardado el "+new Date(H[cur].saved).toLocaleDateString("es"):"Aún no guardado en el historial"}</div>${canPeople()?`<br><button class="p" id="hs">${I("save",18)} Guardar este mes en el historial</button><br><br><button class="s" id="hn" style="width:100%">${I("calendar",18)} Cerrar mes e iniciar el siguiente</button>`:""}</div>
+ <div class="chips"><button data-hm="mes" class="${hmode==="mes"?"on":""}">${I("calendar",16)} Por mes</button><button data-hm="trab" class="${hmode==="trab"?"on":""}">${I("users",16)} Por trabajador</button></div>
+ ${hmode==="mes"?(ks.length?`<div class="card">${ks.map(k=>{const s=H[k],x=tm(s);return`<div class="row" data-mk="${k}"><div><div class="t">${esc(s.label)}</div><div class="mut">${x.n} trab. · ${x.h} h a pagar · ${x.ah} h de asistencia</div></div><div class="r">${m?money(x.tot):""}</div></div>`}).join("")}</div>`:'<div class="card mut">Aún no hay meses guardados.</div>'):`<input id="hq" type="search" placeholder="Buscar por nombre o código" value="${esc(hq)}"><div class="card" id="hl"></div>`}
+ <button class="s" id="hx" style="width:100%">${I("download",18)} Excel de todo el historial</button>`;
+ document.querySelectorAll("[data-hm]").forEach(b=>b.onclick=()=>{hmode=b.dataset.hm;historial()});
+ document.querySelectorAll("[data-mk]").forEach(r=>r.onclick=()=>mesSheet(r.dataset.mk));
+ if(hmode==="trab"){$("#hq").oninput=e=>{hq=e.target.value;hlist()};hlist()}
+ $("#hs")&&($("#hs").onclick=()=>{if(!D.emps.length){alert("No hay trabajadores cargados.");return}if(H[cur]&&!confirm("Ya hay un registro de "+PER+". ¿Reemplazarlo con los datos actuales?"))return;if(archive()){historial();alert("Mes guardado en el historial.")}});
+ $("#hn")&&($("#hn").onclick=()=>{const P=pdias(),nm=P.m%12+1,ny=P.m===12?P.y+1:P.y;if(!D.emps.length){alert("No hay trabajadores cargados.");return}
+  if(!confirm("Se guardará "+PER+" en el historial y se iniciará "+MES[nm]+" "+ny+" con las horas en cero. ¿Continuar?"))return;if(!archive())return;
+  D.emps.forEach(e=>{["h","hv","n1","n2","c1","c2","hf","hh","cm","ai","lic","peh","ap","sd"].forEach(k=>e[k]=0);e.sdn=""});PER=MES[nm]+" "+ny;D.per=PER;sv(K,D);shell()});
+ $("#hx").onclick=()=>{if(!ks.length){alert("No hay meses guardados.");return}const dd=Array.from({length:31},(_,i)=>i+1);
+  const A=[["Mes","Código","Nombre","Área","Cargo","Horas a pagar","H. vacac.","Noct 0.6","Noct 1.15","CLA 0.6","CLA 1.15","HF","HH","CM","AI","LIC","Días asistidos","Horas asistencia",...(m?["Salario escala","Básico","Vacaciones","Suplementos","Apoyo","Total"]:[])]],B=[["Mes","Código","Nombre",...dd]];
+  ks.slice().reverse().forEach(k=>H[k].emps.forEach(e=>{A.push([H[k].label,e.cod||"",e.nom,e.area,e.cargo,e.h,e.hv,e.n1,e.n2,e.c1,e.c2,e.hf,e.hh,e.cm,e.ai,e.lic,e.ad,e.ah,...(m?[e.sal,e.b,e.v,e.s,e.ap,e.tot]:[])]);B.push([H[k].label,e.cod||"",e.nom,...dd.map(i=>(e.as||{})[i]||"")])}));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(A),"Historial");XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(B),"Asistencia diaria");XLSX.writeFile(wb,"Historial_pre-nomina.xlsx")}}
+function hnames(){const M=new Map(),C=new Map(),put=e=>{const k=nn(e.nom);M.set(k,e.nom);const c=e.cod?String(e.cod).replace(/\D/g,"").padStart(5,"0"):"";if(c)C.set(k,c)};Object.values(D.hist||{}).forEach(s=>s.emps.forEach(put));D.emps.forEach(e=>{const k=nn(e.nom);M.set(k,e.nom);const c=codOf(e);if(c)C.set(k,c)});return[...M].map(([k,n])=>[k,n,C.get(k)||""]).sort((a,b)=>a[1].localeCompare(b[1],"es"))}
+function hlist(){const s=nn(hq),sd=hq.replace(/\D/g,""),L=hnames().filter(([k,,c])=>!s||k.includes(s)||(sd&&c.includes(sd))).slice(0,80);$("#hl").innerHTML=L.length?L.map(([k,n,c])=>`<div class="row" data-k="${esc(k)}"><div><div class="t">${esc(n)}</div>${c?`<div class="mut">Cód. ${c}</div>`:""}</div><div class="r">${I("history",16)}</div></div>`).join(""):'<p class="mut">Sin resultados.</p>';document.querySelectorAll("#hl .row").forEach(r=>r.onclick=()=>trabSheet(r.dataset.k))}
+function mesSheet(k){const s=D.hist[k],m=canMoney(),x=tm(s),ad=s.emps.reduce((a,e)=>a+e.ad,0);
+ const d=shs(`<b style="font-size:18px">${I("calendar")} ${esc(s.label)}</b><div class="mut">Guardado el ${new Date(s.saved).toLocaleDateString("es")} · ${x.n} trabajadores</div><br><div class="card" style="padding:0"><div class="tw"><table class="db"><thead><tr><th>Nombre</th><th class="n">Horas</th><th class="n">Vac.</th><th class="n">Días</th><th class="n">H. asist.</th>${m?'<th class="n">Total</th>':""}</tr></thead><tbody>${s.emps.map(e=>`<tr><td>${esc(e.nom)}</td><td class="n">${e.h}</td><td class="n">${e.hv}</td><td class="n">${e.ad}</td><td class="n">${e.ah}</td>${m?`<td class="n">${money(e.tot)}</td>`:""}</tr>`).join("")}</tbody><tfoot><tr><td>Total</td><td class="n">${x.h}</td><td class="n">${f2(s.emps.reduce((a,e)=>a+e.hv,0))}</td><td class="n">${ad}</td><td class="n">${x.ah}</td>${m?`<td class="n">${money(x.tot)}</td>`:""}</tr></tfoot></table></div></div><div class="grid"><button class="s" data-cl>Cerrar</button>${role==="admin"?`<button class="s" id="hd">${I("trash",18)} Eliminar mes</button>`:""}</div>`);
+ const b=d.querySelector("#hd");if(b)b.onclick=()=>{if(confirm("¿Eliminar "+s.label+" del historial? No se puede deshacer.")){delete D.hist[k];sv(K,D);d.remove();historial()}}}
+function trabSheet(k){const H=D.hist||{},m=canMoney(),S=Object.keys(H).sort().map(x=>H[x]);if(!H[mk()]&&D.emps.length)S.push(Object.assign(snap(),{cur:1}));
+ const R=S.map(s=>[s,s.emps.find(e=>nn(e.nom)===k)]).filter(x=>x[1]),T={h:0,hv:0,ad:0,ah:0,tot:0};R.forEach(([s,e])=>{for(const x in T)T[x]+=e[x]||0});
+ shs(`<b style="font-size:18px">${I("user"in IC?"user":"users")} ${esc(R.length?R[0][1].nom:k)}</b><div class="mut">${R.length} meses con registro</div><br><div class="card" style="padding:0"><div class="tw"><table class="db"><thead><tr><th>Mes</th><th class="n">Horas</th><th class="n">Vac.</th><th class="n">Días</th><th class="n">H. asist.</th>${m?'<th class="n">Total</th>':""}</tr></thead><tbody>${R.map(([s,e])=>`<tr><td>${esc(s.label)}${s.cur?" (en curso)":""}</td><td class="n">${e.h}</td><td class="n">${e.hv}</td><td class="n">${e.ad}</td><td class="n">${e.ah}</td>${m?`<td class="n">${money(e.tot)}</td>`:""}</tr>`).join("")}</tbody><tfoot><tr><td>Total</td><td class="n">${f2(T.h)}</td><td class="n">${f2(T.hv)}</td><td class="n">${T.ad}</td><td class="n">${f2(T.ah)}</td>${m?`<td class="n">${money(T.tot)}</td>`:""}</tr></tfoot></table></div></div><button class="s" data-cl style="width:100%">Cerrar</button>`)}
+
+/* ===== Logo y escáner de carné ===== */
+const LOGO=(s=38)=>`<svg class="lg" width="${s}" height="${s}" viewBox="0 0 64 64" role="img" aria-label="Tunóminas"><rect width="64" height="64" rx="18" fill="var(--acc)"/><path d="M32 9C32 9 15 28 15 39a17 17 0 0 0 34 0C49 28 32 9 32 9z" fill="var(--on)"/><rect x="23" y="33" width="18" height="3.2" rx="1.6" fill="var(--acc)"/><rect x="23" y="40" width="18" height="3.2" rx="1.6" fill="var(--acc)"/><rect x="23" y="47" width="11" height="3.2" rx="1.6" fill="var(--acc)"/></svg>`;
+let SC={stream:null,raf:0,det:null,tgt:null,busy:0,q:""};
+const ciN=c=>String(c==null?"":c).replace(/\D/g,"");
+const ciOk=c=>{if(!/^\d{11}$/.test(c))return false;const m=+c.slice(2,4),d=+c.slice(4,6);return m>=1&&m<=12&&d>=1&&d<=31};
+const ciFind=t=>{const s=String(t||"").replace(/(\d)[\s.\-](?=\d)/g,"$1"),a=s.match(/\d{11}/g)||[],g=a.filter(ciOk);return[...new Set(g.length?g:a)]};
+function stopCam(){if(SC.raf)cancelAnimationFrame(SC.raf);SC.raf=0;if(SC.stream){SC.stream.getTracks().forEach(t=>t.stop());SC.stream=null}}
+function toCanvas(src,max=1600){const w=src.videoWidth||src.width,h=src.videoHeight||src.height,k=Math.min(1,max/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext("2d").drawImage(src,0,0,c.width,c.height);return c}
+async function scBarcode(src){if(!("BarcodeDetector"in window))return[];try{if(!SC.det)SC.det=new BarcodeDetector();const r=await SC.det.detect(src);return r.flatMap(b=>ciFind(b.rawValue))}catch(e){return[]}}
+function loadOCR(){return window.Tesseract?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/tesseract.min.js";s.onload=ok;s.onerror=()=>no(new Error("hace falta internet la primera vez"));document.head.appendChild(s)})}
+async function scOCR(c){await loadOCR();const w=await Tesseract.createWorker("eng");try{await w.setParameters({tessedit_char_whitelist:"0123456789 -."});const r=await w.recognize(c);return ciFind(r.data.text)}finally{await w.terminate()}}
+async function scProcess(c){const st=$("#sc-st");if(!st||SC.busy)return;SC.busy=1;let err="",r=[];
+ try{st.textContent="Buscando código de barras o QR…";r=await scBarcode(c);
+  if(!r.length){st.textContent="Leyendo el número del carné (OCR)…";try{r=await scOCR(c)}catch(e){err="No se pudo hacer OCR ("+(e.message||"error")+"). Escribe el número a mano."}}}
+ finally{SC.busy=0}
+ const s2=$("#sc-st");
+ if(r.length){stopCam();scResult(r[0])}else if(s2)s2.textContent=err||"No se encontró un número de 11 dígitos. Acerca el carné, mejora la luz o escríbelo a mano."}
+function scResult(ci){
+ const d=shs(`<b style="font-size:18px">${I("scan")} Carné leído</b><p class="mut">Revisa el número antes de guardar: el OCR puede equivocarse.</p><label>Número de carné (11 dígitos)</label><input id="sr-ci" inputmode="numeric" maxlength="14" autocomplete="off" value="${esc(ci)}"><div id="sr-b"></div><button class="s" data-cl style="width:100%;margin-top:10px">Cancelar</button>`);
+ const paint=()=>{const v=ciN($("#sr-ci").value),b=$("#sr-b"),own=D.emps.findIndex(e=>ciN(e.carne)===v&&v);
+  if(v.length!==11){b.innerHTML='<p class="warn">Debe tener 11 dígitos ('+v.length+' ahora).</p>';return}
+  if(own>=0){const e=D.emps[own];b.innerHTML=`<div class="card"><b>Ya registrado</b><div>${esc(e.nom)}</div><div class="mut">${esc(e.area)} · ${esc(e.cargo)}</div></div>`;return}
+  const P=D.emps.map((e,i)=>[e,i]).filter(([e])=>ciN(e.carne).length<11).sort((a,b)=>a[0].nom.localeCompare(b[0].nom,"es"));
+  b.innerHTML=`${v.length>=11?`<p class="mut">Código del trabajador: <b>${cod5(v)}</b>${D.emps.some(x=>ciN(x.carne)!==v&&codOf(x)===cod5(v))?' · <span class="warn">ya lo usa otro trabajador</span>':""}</p>`:""}${ciInfo(v)?`<p class="mut">Nacimiento: ${ciInfo(v).f} · ${ciInfo(v).edad} años</p>`:""}${ciOk(v)?"":'<p class="warn">La fecha dentro del número no parece válida; revísalo.</p>'}<div class="card"><b>Asignar a un trabajador</b><label>Trabajador sin carné</label><select id="sr-s">${P.map(([e,i])=>`<option value="${i}"${i===SC.tgt?" selected":""}>${esc(e.nom)}</option>`).join("")||'<option value="">Todos tienen carné</option>'}</select><button class="p" id="sr-as"${P.length?"":" disabled"}>Asignar carné</button></div>
+  <div class="card"><b>O crear trabajador nuevo</b><label>Nombre y apellidos *</label><input id="sr-n"><label>Área</label><input id="sr-a" list="dl-area"><label>Cargo</label><input id="sr-c" list="dl-cargo">${dls()}<button class="s" id="sr-new" style="width:100%">Crear con este carné</button></div><p id="sr-m" class="warn"></p>`;
+  const chk2=()=>ciOk(v)||confirm("El número no parece un carné válido (fecha incorrecta). ¿Guardarlo de todos modos?");
+  $("#sr-as").onclick=()=>{const i=+$("#sr-s").value;if(isNaN(i)||!D.emps[i]||!chk2())return;D.emps[i].carne=v;sv(K,D);SC.tgt=null;d.remove();escaner()};
+  $("#sr-new").onclick=()=>{const g=x=>$("#"+x).value.trim(),nom=g("sr-n");if(!nom){$("#sr-m").textContent="Escribe el nombre.";return}
+   if(D.emps.some(e=>e.nom.toLowerCase()===nom.toLowerCase())&&!confirm("Ya existe un trabajador con ese nombre. ¿Crearlo de todos modos?"))return;if(!chk2())return;
+   D.emps.push({area:g("sr-a"),carne:v,cta:"",nom,cargo:g("sr-c"),sal:0,h:0,hv:0,n1:0,n2:0,c1:0,c2:0,hf:0,hh:0,ap:0});sv(K,D);SC.tgt=null;d.remove();escaner()}};
+ $("#sr-ci").oninput=paint;paint()}
+function escaner(){
+ if(!D.emps.length){$("#m").innerHTML=empty();return}
+ const tot=D.emps.length,has=D.emps.filter(e=>ciN(e.carne).length>=11).length,t=SC.tgt!=null?D.emps[SC.tgt]:null;
+ $("#m").innerHTML=`<div class="card"><div class="mut">Carnés registrados</div><div class="big">${has} / ${tot}</div><div class="bar"><i style="width:${Math.round(100*has/tot)}%"></i></div></div>
+ <div class="card"><b>${I("scan")} Escanear carné de identidad</b>${t?`<p>Carné para: <b>${esc(t.nom)}</b> <button class="s" id="sc-x" style="padding:6px 10px">Quitar</button></p>`:'<p class="mut">Escanea y luego elige a qué trabajador pertenece, o toca uno de los pendientes de abajo.</p>'}
+  <div id="sc-v" style="display:none"><video id="sc-vid" playsinline muted></video><div class="grid"><button class="s" id="sc-stop">Cerrar cámara</button><button class="p" id="sc-cap">Capturar</button></div></div>
+  <button class="p" id="sc-cam">Escanear con cámara</button><button class="s" id="sc-foto" style="width:100%;margin-top:8px">Tomar o elegir foto</button><input id="sc-f" type="file" accept="image/*" hidden>
+  <label style="display:block;margin-top:12px">O escribe el número (o usa un lector de código de barras)</label><div class="grid" style="grid-template-columns:1fr auto"><input id="sc-m" inputmode="numeric" maxlength="14" autocomplete="off"><button class="s" id="sc-ok" style="margin:4px 0 10px">Continuar</button></div><p id="sc-st" class="mut"></p>
+  <p class="mut">La foto se analiza en el teléfono y no se guarda; solo se guarda el número.</p></div>
+ <div class="card"><b>Pendientes</b><input id="sc-q" type="search" placeholder="Buscar por nombre o código (sin carné)" value="${esc(SC.q)}"><div id="sc-l"></div></div>`;
+ const lst=()=>{const s=SC.q.toLowerCase().trim(),L=D.emps.map((e,i)=>[e,i]).filter(([e])=>ciN(e.carne).length<11&&hit(e,s)).slice(0,60);
+  $("#sc-l").innerHTML=L.length?L.map(([e,i])=>`<div class="row" data-i="${i}"><div><div class="t">${esc(e.nom)}</div><div class="mut">${esc(e.area)} · ${esc(e.cargo)}${codOf(e)?" · Cód. "+codOf(e):""}</div></div><div class="r mut">Registrar</div></div>`).join(""):'<p class="mut">Sin pendientes.</p>';
+  document.querySelectorAll("#sc-l .row").forEach(r=>r.onclick=()=>{SC.tgt=+r.dataset.i;escaner();window.scrollTo(0,0);$("#m").scrollTop=0})};
+ lst();$("#sc-q").oninput=e=>{SC.q=e.target.value;lst()};
+ const x=$("#sc-x");if(x)x.onclick=()=>{SC.tgt=null;escaner()};
+ const st=$("#sc-st");
+ $("#sc-ok").onclick=()=>{const v=ciN($("#sc-m").value);if(!v){st.textContent="Escribe el número.";return}scResult(v)};
+ $("#sc-m").onkeydown=e=>{if(e.key==="Enter")$("#sc-ok").click()};
+ $("#sc-foto").onclick=()=>$("#sc-f").click();
+ $("#sc-f").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const b=await createImageBitmap(f);await scProcess(toCanvas(b))}catch(x){st.textContent="No se pudo leer la imagen."}};
+ $("#sc-stop").onclick=()=>{stopCam();$("#sc-v").style.display="none"};
+ $("#sc-cap").onclick=()=>{const v=$("#sc-vid");if(v&&v.videoWidth)scProcess(toCanvas(v))};
+ $("#sc-cam").onclick=async()=>{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){st.textContent="Este navegador no permite la cámara aquí. Usa «Tomar o elegir foto».";return}
+  try{stopCam();SC.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1920}},audio:false});const v=$("#sc-vid");v.srcObject=SC.stream;await v.play();$("#sc-v").style.display="block";st.textContent="Encuadra el carné (o su código) y pulsa Capturar.";
+   let last=0;const loop=async ts=>{if(!SC.stream)return;SC.raf=requestAnimationFrame(loop);if(ts-last<500||SC.busy||!("BarcodeDetector"in window))return;last=ts;SC.busy=1;try{const r=await scBarcode(v);if(r.length&&SC.stream){stopCam();SC.busy=0;scResult(r[0])}}finally{SC.busy=0}};SC.raf=requestAnimationFrame(loop)}
+  catch(e){st.textContent="No se pudo abrir la cámara ("+(e.name||"error")+"). Usa «Tomar o elegir foto»."}}}
+
+/* ===== De PLANTILLA.xlsm: encabezado oficial, firmas, contrato y datos del carné ===== */
+function ciInfo(c){const n=ciN(c);if(n.length!==11)return null;const yy=+n.slice(0,2),m=+n.slice(2,4),d=+n.slice(4,6),k=+n[6],y=(k===9?1800:k>=6?2000:1900)+yy,dt=new Date(y,m-1,d);if(dt.getFullYear()!==y||dt.getMonth()!==m-1||dt.getDate()!==d)return null;const t=new Date();let a=t.getFullYear()-y;if(t<new Date(t.getFullYear(),m-1,d))a--;return{f:String(d).padStart(2,"0")+"/"+String(m).padStart(2,"0")+"/"+y,edad:a}}
+const H=()=>Object.assign({org:"INRH",emp:"Acueducto y Alcantarillado Gtmo",ueb:"Guantánamo - Dirección",elab:"",rev:"",apr:"Raúl Sayú Pons",rec:""},(D.cfg&&D.cfg.hdr)||{});
+function hdrHTML(){const h=H(),P=pdias(),mm=String(P.m).padStart(2,"0"),hoy=new Date().toLocaleDateString("es");
+ return `<div class="hd"><div><b>Organismo:</b> ${esc(h.org)}<br><b>Empresa:</b> ${esc(h.emp)}<br><b>UEB:</b> ${esc(h.ueb)}</div><div style="text-align:center"><b style="font-size:14px">PRE NÓMINAS</b><br>Período ${mm}/${P.y}<br>Desde: 1-${mm}-${P.y} · Hasta: ${P.n}-${mm}-${P.y}<br>Fecha de elaboración: ${hoy}</div><div><b>Elaborado por Esp. Capital Humano:</b> ${esc(h.elab)}<br><b>Revisado Esp. Capital Humano:</b> ${esc(h.rev)}<br><b>Aprobado Dtor UEB:</b> ${esc(h.apr)}<br><b>Recibido Esp. de economía:</b> ${esc(h.rec)}</div></div>`}
+function firmasHTML(){const h=H();return `<div class="fm">${[["Elaborado",h.elab],["Revisado",h.rev],["Aprobado",h.apr],["Recibido",h.rec]].map(([t,n])=>`<div><div class="ln"></div>${t}${n?"<br>"+esc(n):""}</div>`).join("")}</div>`}
+function hdrSheet(){const h=H(),F=[["org","Organismo"],["emp","Empresa"],["ueb","UEB"],["elab","Elaborado por (Esp. Capital Humano)"],["rev","Revisado por (Esp. Capital Humano)"],["apr","Aprobado (Director UEB)"],["rec","Recibido (Esp. de economía)"]];
+ const d=shs(`<b style="font-size:18px">Encabezado y firmas</b><p class="mut">Salen en la pre-nómina general en PDF y en el contrato.</p>${F.map(f=>`<label>${f[1]}</label><input data-h="${f[0]}" value="${esc(h[f[0]])}">`).join("")}<div class="grid"><button class="s" data-cl>Cancelar</button><button class="p" id="hs2">Guardar</button></div>`);
+ d.querySelector("#hs2").onclick=()=>{D.cfg.hdr=D.cfg.hdr||{};d.querySelectorAll("[data-h]").forEach(x=>D.cfg.hdr[x.dataset.h]=x.value.trim());sv(K,D);d.remove()}}
+const fd=v=>v?String(v).split("-").reverse().join("/"):"";
+const CT={dom:"calle San Gregorio y Carretera No 966, Municipio Guantánamo, Provincia Guantánamo",reeup:"113-0-12770",res:"No 46 de fecha 2/5/2022"};
+function contrato(e,o){o=o||{};const h=H(),ci=canPeople()?ciN(e.carne):"",inf=ciInfo(ci),d=cdGet(e),
+ bl=n=>"_".repeat(n),b=(v,n)=>v?`<u>&nbsp;${esc(v)}&nbsp;</u>`:bl(n),box="☐",cb=(L,v)=>L.map(x=>(v===x?"☒":box)+" "+x).join(" &nbsp; "),mf=(v,n)=>num(v)>0?`<u>&nbsp;${money(num(v))}&nbsp;</u>`:bl(n),vg=o.desde?o.desde.split("-"):null;
+ return `<div class="ct"><h3>EMPRESA DE ACUEDUCTO Y ALCANTARILLADO GUANTÁNAMO</h3><h3>CONTRATO DE TRABAJO</h3>
+<p>Al efecto de suscribir el presente contrato, el que tiene toda la fuerza legal que en derecho se requiere, comparecen:</p>
+<p>DE UNA PARTE: La UEB Acueducto y Alcantarillado Guantánamo, con domicilio legal en ${CT.dom}, con Código REEUP ${CT.reeup}, integrada al Grupo Empresarial de Agua y Saneamiento, Organismo: ${esc(h.org)}, representada en este acto por ${esc(h.apr)}, que ocupa el cargo de Director de UEB, facultado para este acto mediante Resolución ${CT.res}, emitida por el Director General de la Entidad, que en lo sucesivo y a los efectos del siguiente contrato se denominará EL EMPLEADOR.</p>
+<p>Y DE OTRA PARTE: ${b(e.nom,45)}, quien concurre por su propio derecho y cuyos datos personales son:<br>No. CARNÉ DE IDENTIDAD: ${b(ci,16)} &nbsp; FECHA DE NACIMIENTO: ${b(inf&&inf.f,12)}<br>PROFESIÓN U OFICIO: ${b(d.prof,40)}<br>DIRECCIÓN: ${b(d.dir,50)}<br>PROVINCIA: Guantánamo &nbsp; MUNICIPIO: ${b(d.mun,20)}</p>
+<p>El que en lo sucesivo y a los efectos del presente documento se denominará EL TRABAJADOR. Ambas partes, libre y voluntariamente y transcurrido el período de prueba, si se hubiese pactado,</p>
+<h3>CONVIENEN</h3>
+<p>PRIMERO: Establecer el siguiente tipo de contrato de trabajo: ${o.tipo==="det"?"☒":box} Por tiempo determinado &nbsp; ${o.tipo==="ind"?"☒":box} Por tiempo indeterminado.</p>
+<p>SEGUNDO: Este contrato tendrá una vigencia de ${o.tipo==="ind"?"tiempo indeterminado":b(o.desde&&o.hasta?"del "+fd(o.desde)+" al "+fd(o.hasta):"",14)}, a partir del ${b(fd(o.desde),10)} y hasta ${o.tipo==="ind"?bl(10):b(fd(o.hasta),10)}.</p>
+<p>TERCERO: El trabajador prestará sus servicios a la administración bajo las condiciones siguientes: desempeñará la ocupación o cargo denominado ${b(e.cargo,40)}, al que le corresponde el grupo ${b(d.grupo,6)} de la escala salarial y la categoría ocupacional de: ${cb(CATS,d.cat)}, con un salario escala de $ ${b(e.sal?money(e.sal):"",10)}, pago adicional $${mf(d.padd,8)}, CLA $${mf(d.cla,8)}, Nocturnidad $${mf(d.noc,8)}, Jornada Irregular $${mf(d.jirr,8)}. Por operar con grupos electrógenos $${mf(d.gen,8)} pesos, por Maestría y/o Doctorado $${mf(d.maest,8)} pesos. Siempre en correspondencia al tiempo real trabajado. Otros pagos $${mf(d.otros,10)}. Total de salario $${mf(cdTot(e,d),10)}. Período de pago del salario: ${cb(PERS,d.per)}. Lugar: ${b(d.lug,30)}, y cuyo contenido de trabajo se anexa.</p>
+<p>CUARTO: EL EMPLEADOR abonará al Trabajador un salario teniendo en cuenta que la Entidad estará acogida a una sola forma de pago, a tiempo por tarifa horaria, como así lo establece la Resolución No 29 del Ministerio de Trabajo y Seguridad Social, de fecha 10 de diciembre de 2020, que se ajustará a alguna de las siguientes formas de pago establecidas en la legislación vigente:<br>a) EL EMPLEADOR garantizará al Trabajador la distribución de utilidades con un pago anticipado trimestral a cuenta de las utilidades creadas.<br>b) El trabajo será ejecutado en: ${b(d.lugT,40)}.<br>c) Formas de pago a tiempo: ${d.forma==="sueldo"?"☒":box} a sueldo &nbsp; ${d.forma==="resultado"?"☒":box} por resultado. En este último caso le será abonado un salario basado en el cumplimiento de los indicadores directivos.<br>d) Viene obligado a laborar una jornada de trabajo de ${b(d.hsem,5)} horas semanales; la jornada diaria se dividirá: ${b(d.jdia,30)}.<br>e) El puesto de trabajo tiene las condiciones de seguridad y salud siguientes: iluminación, ventilación, higiene y reglas de seguridad para su puesto de trabajo.<br>f) El trabajador vendrá obligado a observar las normas de conducta de carácter general y específicas para los cargos definidas en el reglamento disciplinario de esta entidad, y otras tareas que se le asignen.</p>
+<p>QUINTO: El Trabajador se compromete a cumplir con el contenido de trabajo que se anexa a este contrato y a obedecer las órdenes que le sean impartidas por los superiores debidamente facultados para ello y acatar el Convenio Colectivo de Trabajo, el Reglamento interno de la entidad, así como las demás disposiciones vigentes que rijan las materias de organización del trabajo y de Seguridad y Salud en el Trabajo.</p>
+<p>SEXTO: El Trabajador, durante el desempeño de su cargo, disfrutará de los beneficios del descanso retribuido y la Seguridad Social siempre que se cumplan los requisitos establecidos por las disposiciones vigentes y los demás derechos laborales enmarcados en la legislación actual.</p>
+<p>SÉPTIMO: En materia de Seguridad Informática, el Trabajador, en caso de que lo requiera, tendrá la obligación de cumplir lo establecido en el Plan de Seguridad Informática.</p>
+<p>OCTAVO: Toda adición o modificación que surja luego de firmado el presente contrato será notificada mediante suplemento al TRABAJADOR.</p>
+<p>NOVENO: Las cláusulas del contrato de trabajo pueden ser modificadas por voluntad coincidente de las partes, por cambio de plaza o de la naturaleza de la actividad, por cláusulas del Convenio Colectivo de Trabajo o por disposición legal. Para que las modificaciones produzcan efectos legales se suscribe un suplemento al contrato de trabajo, sujeto a lo dispuesto en el artículo 42 de la Ley No. 116, Código de Trabajo, de la Asamblea Nacional y su Reglamento, Decreto No 326 de fecha 17 de junio de 2014.</p>
+<p>DÉCIMO: Ambas partes convienen en lo expresado en el documento, comprometiéndose a su más estricto cumplimiento.</p>
+<p>Y para que conste se extiende el presente contrato de trabajo, que suscriben las partes de común acuerdo, en original y una copia, en el Municipio Guantánamo, el cual entrará en vigor el día ${b(vg&&+vg[2],5)} del mes de ${b(vg&&MESN[+vg[1]-1],12)} de 20${b(vg&&vg[0].slice(2),3)}.</p>
+<div class="fm"><div><div class="ln"></div>Trabajador<br>${esc(e.nom)}</div><div><div class="ln"></div>Empleador<br>${esc(h.apr)}</div></div></div>`}
+
+/* ===== Datos del contrato: se toman de la nómina y se completan a mano (se guardan por trabajador en D.cdat, sobreviven a una nueva importación) ===== */
+const MESN=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"],CATS=["Operario","Administrativo","Servicio","Técnico"],PERS=["Decenal","Quincenal","Mensual"];
+function cdAuto(e){const p=D.par||{},B=p.base||190.6,t=(e.sal||0)/B,c=p.c||[.6,1.15,0,0,0,1.25],r=z=>z>0?+z.toFixed(2):"";
+ return{noc:r(t*((e.n1||0)*c[0]+(e.n2||0)*c[1])),cla:r(t*((e.c1||0)*c[2]+(e.c2||0)*c[3])),lugT:e.area||"",per:"Mensual",hsem:Math.round(B*12/52)||44,forma:"sueldo"}}
+function cdGet(e){const s=(D.cdat||{})[nn(e.nom)]||{},o=cdAuto(e);for(const k in s)if(s[k]!=null)o[k]=s[k];return o}
+function cdTot(e,d){if(d.total!=null&&String(d.total)!=="")return num(d.total);const x=["padd","cla","noc","jirr","gen","maest","otros"].reduce((a,k)=>a+num(d[k]),0);return(e.sal||0)>0||x>0?(e.sal||0)+x:0}
+function ctForm(i){const e=D.emps[i];if(!e)return;const d=cdGet(e),a=cdAuto(e),ci=canPeople()?ciN(e.carne):"",inf=ciInfo(ci),
+ fi=(k,l,x)=>`<label>${l}</label><input data-c="${k}" ${x||""} value="${esc(d[k]==null?"":d[k])}">`,
+ fm=(k,l)=>fi(k,l,'type="number" inputmode="decimal" min="0" step="0.01"'),
+ sl=(k,l,O)=>`<label>${l}</label><select data-c="${k}"><option value=""></option>${O.map(o=>`<option${d[k]===o?" selected":""}>${o}</option>`).join("")}</select>`,
+ ro=(l,v)=>`<div class="row"><span>${l}</span><span class="r">${v}</span></div>`,
+ sug=a.noc||a.cla?`<p class="mut">Nocturnidad y CLA vienen calculados con las horas de ${esc(PER)}; puedes cambiarlos.</p>`:"";
+ const s=shs(`<b style="font-size:18px">Contrato de ${esc(e.nom)}</b>
+ <div class="card"><b>Datos tomados de la nómina</b>${ro("Carné",ci?esc(ci):'<span class="warn">sin carné</span>')}${ro("Nacimiento",inf?inf.f+" · "+inf.edad+" años":"—")}${ro("Cargo",esc(e.cargo||"—"))}${ro("Área",esc(e.area||"—"))}${ro("Salario escala",e.sal?"$ "+money(e.sal):"—")}
+ ${!ci?'<p class="warn">Este trabajador no tiene carné. Asígnalo en Escáner o en su ficha para que salga en el contrato.</p>':ci&&!ciOk(ci)?'<p class="warn">El carné no parece válido (fecha incorrecta); revísalo en su ficha.</p>':""}</div>
+ <div class="card"><b>Tipo y vigencia</b><label>Tipo de contrato</label><select data-o="tipo"><option value="ind"${CTO.tipo==="ind"?" selected":""}>Tiempo indeterminado</option><option value="det"${CTO.tipo==="det"?" selected":""}>Tiempo determinado</option></select>
+ <div class="grid"><div><label>Entra en vigor / desde</label><input data-o="desde" type="date" value="${CTO.desde}"></div><div><label>Hasta (si es determinado)</label><input data-o="hasta" type="date" value="${CTO.hasta}"></div></div></div>
+ <div class="card"><b>Datos personales</b>${fi("prof","Profesión u oficio")}${fi("dir","Dirección")}${fi("mun","Municipio")}</div>
+ <div class="card"><b>Plaza y salario</b><div class="grid"><div>${fi("grupo","Grupo de la escala")}</div><div>${sl("cat","Categoría ocupacional",CATS)}</div></div>
+ <div class="grid"><div>${fm("padd","Pago adicional")}</div><div>${fm("jirr","Jornada irregular")}</div></div><div class="grid"><div>${fm("cla","CLA")}</div><div>${fm("noc","Nocturnidad")}</div></div>${sug}
+ <div class="grid"><div>${fm("gen","Grupos electrógenos")}</div><div>${fm("maest","Maestría / Doctorado")}</div></div><div class="grid"><div>${fm("otros","Otros pagos")}</div><div>${fm("total","Total de salario")}</div></div><p class="mut">Si dejas el total vacío se calcula solo: salario escala + los pagos de arriba.</p>
+ <div class="grid"><div>${sl("per","Período de pago",PERS)}</div><div>${fi("lug","Lugar de pago")}</div></div></div>
+ <div class="card"><b>Jornada y forma de pago</b>${fi("lugT","El trabajo será ejecutado en")}<div class="grid"><div><label>Forma de pago a tiempo</label><select data-c="forma"><option value=""></option><option value="sueldo"${d.forma==="sueldo"?" selected":""}>A sueldo</option><option value="resultado"${d.forma==="resultado"?" selected":""}>Por resultado</option></select></div><div>${fm("hsem","Horas semanales")}</div></div>${fi("jdia","División de la jornada diaria")}</div>
+ <button class="s" id="cf-p" style="width:100%;margin-bottom:10px">Anexo de pluriempleo (Ley 189/2026)</button>
+ <button class="p" id="cf-g" style="width:100%;margin-bottom:10px">Guardar y generar PDF</button>
+ <div class="grid"><button class="s" data-cl>Cancelar</button><button class="s" id="cf-s">Guardar</button></div>
+ <button class="s" id="cf-a" style="width:100%;margin-top:10px">Usar período, jornada y forma de pago en todos</button>
+ <button class="s" id="cf-r" style="width:100%;margin-top:10px">Restablecer a lo que dice la nómina</button>`);
+ const rd=()=>{const o={};s.querySelectorAll("[data-c]").forEach(x=>o[x.dataset.c]=x.value.trim());s.querySelectorAll("[data-o]").forEach(x=>CTO[x.dataset.o]=x.value);return o},
+  put=(k,o)=>{D.cdat=D.cdat||{};D.cdat[k]=Object.assign({},D.cdat[k]||{},o);sv(K,D)};
+ s.querySelector("#cf-s").onclick=()=>{put(nn(e.nom),rd());s.remove()};
+ s.querySelector("#cf-p").onclick=()=>{put(nn(e.nom),rd());s.remove();anexoForm(i)};
+ s.querySelector("#cf-g").onclick=()=>{put(nn(e.nom),rd());s.remove();prt(contrato(e,CTO))};
+ s.querySelector("#cf-a").onclick=()=>{const o=rd(),c={per:o.per,hsem:o.hsem,forma:o.forma,jdia:o.jdia};if(!confirm("Se copiarán período de pago, horas semanales, forma de pago y división de la jornada a los "+D.emps.length+" trabajadores. ¿Continuar?"))return;D.emps.forEach(x=>put(nn(x.nom),c));put(nn(e.nom),o);alert("Listo.")};
+ s.querySelector("#cf-r").onclick=()=>{if(!confirm("Se borrarán los datos que escribiste para este contrato y volverán los de la nómina. ¿Continuar?"))return;if(D.cdat)delete D.cdat[nn(e.nom)];sv(K,D);s.remove();ctForm(i)}}
+
+/* ===== Anexo de pluriempleo (Código de Trabajo, Ley 189/2026, art. 56.1) ===== */
+function adGet(e){const s=(D.adat||{})[nn(e.nom)]||{};return Object.assign({ent:H().emp,dias:"",vig:"",vn:"",desde:"",hasta:"",plaza:e.cargo||"",en:e.area||"",ubi:"",lugar:"Guantánamo",fecha:""},s)}
+function anexo(e,o){o=o||{};e=e||{};const h=H(),ci=canPeople()?ciN(e.carne):"",bl=n=>"_".repeat(n),b=(v,n)=>v?`<u>&nbsp;${esc(v)}&nbsp;</u>`:bl(n),
+ val=o.vig==="ind"?"indefinida":(o.vn&&o.vig?o.vn+(o.vig==="dias"?" días":" meses"):""),fb="____/____/20____",
+ ck=k=>o.vig===k?"☒":"☐",li=(t,x)=>`<li style="margin:4px 0"><b>${t}</b> ${x}</li>`,
+ td=(a,v)=>`<tr><td style="border:1px solid #888;padding:5px 8px;width:40%"><b>${a}</b></td><td style="border:1px solid #888;padding:5px 8px">${v}</td></tr>`;
+ return `<div class="ct"><h3 style="margin:0">REPÚBLICA DE CUBA</h3><h3 style="margin:2px 0">ANEXO AL CONTRATO DE TRABAJO</h3><h3 style="margin:2px 0">PLURIEMPLEO – Artículo 56.1</h3><p style="text-align:center">Código de Trabajo (Ley 189/2026)</p>
+<h3>I. FUNDAMENTACIÓN</h3>
+<p>La Ley 189/2026, nuevo Código de Trabajo, sustituye a la Ley 116 de 2013 y actualiza el marco jurídico laboral conforme a las transformaciones económicas del país. Fue aprobada por la Asamblea Nacional del Poder Popular en julio de 2026, publicada en la Gaceta Oficial Ordinaria No. 78 y entró en vigor el 25 de septiembre de 2026. Este anexo se formula al amparo de dicha norma, en lo relativo al pluriempleo, y se sustenta en los siguientes argumentos:</p>
+<ul style="margin:0;padding-left:20px">${li("Flexibilidad laboral.","El Código elimina la autorización administrativa previa para ejercer más de un empleo, lo que facilita la contratación y reduce trámites tanto para la entidad como para el trabajador.")}${li("Mejor aprovechamiento de la fuerza de trabajo.","Permite a la entidad cubrir cargos con personal que ya posee experiencia, y al trabajador mejorar su situación laboral y sus ingresos.")}${li("Protección en la seguridad social.","Quien desempeña dos o más empleos puede hacer aportes a la Seguridad Social por cada uno y solicitar que se consideren al calcular su pensión, siempre que las relaciones laborales estén formalizadas y se conserve la documentación que acredite dichos aportes.")}${li("Alcance a todos los sectores.","El Código regula tanto el sector estatal como el no estatal (empresas privadas, cooperativas y proyectos de desarrollo local), por lo que este anexo ofrece un marco común de garantías.")}${li("Formalización y seguridad jurídica.","Dejar por escrito las condiciones del segundo cargo protege los derechos y deberes de ambas partes y evita conflictos posteriores.")}</ul>
+<p><b>Excepciones importantes:</b> la autorización previa se mantiene para ciertos cargos y funciones sensibles, como funcionarios fiscales, contralores, auditores, notarios, abogados y supervisores bancarios, entre otros. En esos casos no puede aplicarse este anexo sin cumplir la exigencia vigente.</p>
+<h3>II. DISPOSICIONES DEL ANEXO</h3>
+<p>La entidad ${b(o.ent,24)} designará, por solicitud, cargos en la entidad bajo la modalidad de pluriempleo. El anexo del Código de Trabajo establece:</p>
+<p><b>A) Capacitación previa.</b> El personal será capacitado previamente para asumir el cargo.</p>
+<p><b>B) Tiempo de capacitación.</b> El contratador dictaminará un tiempo definido para la capacitación, de ${b(o.dias,6)} días. Posterior a ese plazo, el empleado estará capacitado para asumir las funciones y obligaciones del puesto.</p>
+<p><b>C) Vigencia del precontrato.</b> Este precontrato tendrá una vigencia de (marque una opción):</p>
+<p style="text-align:center"><b>${ck("dias")} ${b(o.vig==="dias"?o.vn:"",6)} DÍAS &nbsp;&nbsp;&nbsp; ${ck("meses")} ${b(o.vig==="meses"?o.vn:"",6)} MESES &nbsp;&nbsp;&nbsp; ${ck("ind")} INDEFINIDO</b></p>
+<p>Validez: ${b(val,14)}. &nbsp;&nbsp; <b>INICIO:</b> ${o.desde?b(fd(o.desde)):fb} &nbsp;&nbsp; <b>FIN:</b> ${o.hasta&&o.vig!=="ind"?b(fd(o.hasta)):fb}</p>
+<p style="text-align:center"><b>Este anexo cuenta con todos los requisitos legales para la contratación. Se emite en original y copia.</b></p>
+<h3>III. DATOS DE LA SOLICITUD</h3>
+<table style="width:100%;border-collapse:collapse">${td("Solicita",esc(e.nom||""))}${td("Con CI",esc(ci))}${td("Ocupación de la plaza de",esc(o.plaza||""))}${td("En la",esc(o.en||""))}${td("Ubicada en",esc(o.ubi||""))}</table>
+<h3>IV. DERECHOS Y DEBERES DE LAS PARTES</h3>
+<ul style="margin:0;padding-left:20px">${li("El trabajador","debe ser consciente de la conducta de carácter general especificada para el cargo, definida en el reglamento disciplinario de la entidad, y cumplir las demás tareas que se le asignen.")}${li("La entidad","garantiza la capacitación previa, la formalización de la relación laboral y el pago de las contribuciones a la Seguridad Social que correspondan.")}${li("Ambas partes","se comprometen a que el segundo empleo no afecte el cumplimiento de la jornada ni de las obligaciones del primero.")}</ul>
+<h3>V. NOTA</h3>
+<p>En caso de otra solicitud para el puesto, deberán evaluarse las capacidades y el desempeño en el mismo. La plaza será ocupada por el más capaz.</p>
+<h3>VI. CONFORMIDAD</h3>
+<p>Si ambas partes están de acuerdo con lo reflejado en el anexo, se comprometen a su estricto cumplimiento.</p>
+<p>Lugar y fecha: ${b(o.lugar,22)}, ${o.fecha?b(fd(o.fecha)):fb}</p>
+<div class="fm"><div><div class="ln"></div><b>EL CONTRATADOR</b><br>Nombre y CI: ${h.apr?esc(h.apr):bl(14)}<br>Firma y fecha: ${fb}</div><div><div class="ln"></div><b>EL TRABAJADOR</b><br>Nombre y CI: ${e.nom?esc(e.nom)+(ci?" · "+esc(ci):""):bl(14)}<br>Firma y fecha: ${fb}</div></div></div>`}
+function anexoForm(i){const e=D.emps[i];if(!e)return;const d=adGet(e),
+ fi=(k,l,x)=>`<label>${l}</label><input data-a="${k}" ${x||""} value="${esc(d[k]==null?"":d[k])}">`,
+ s=shs(`<b style="font-size:18px">Anexo de pluriempleo · ${esc(e.nom)}</b><p class="mut">Código de Trabajo (Ley 189/2026), art. 56.1. El carné sale de la ficha del trabajador.</p>
+ <div class="card">${fi("ent","Entidad")}${fi("dias","Días de capacitación",'type="number" inputmode="numeric" min="0"')}
+ <label>Vigencia del precontrato</label><select data-a="vig"><option value=""></option><option value="dias"${d.vig==="dias"?" selected":""}>Días</option><option value="meses"${d.vig==="meses"?" selected":""}>Meses</option><option value="ind"${d.vig==="ind"?" selected":""}>Indefinido</option></select>
+ ${fi("vn","Cantidad (días o meses)",'type="number" inputmode="numeric" min="0"')}
+ <div class="grid"><div>${fi("desde","Inicio",'type="date"')}</div><div>${fi("hasta","Fin",'type="date"')}</div></div></div>
+ <div class="card"><b>Datos de la solicitud</b>${fi("plaza","Ocupación de la plaza de")}${fi("en","En la")}${fi("ubi","Ubicada en")}<div class="grid"><div>${fi("lugar","Lugar")}</div><div>${fi("fecha","Fecha",'type="date"')}</div></div></div>
+ <button class="p" id="ad-g" style="width:100%;margin-bottom:10px">Guardar y generar PDF</button>
+ <div class="grid"><button class="s" data-cl>Cancelar</button><button class="s" id="ad-s">Guardar</button></div>`),
+ rd=()=>{const o={};s.querySelectorAll("[data-a]").forEach(x=>o[x.dataset.a]=x.value.trim());return o},
+ put=o=>{D.adat=D.adat||{};D.adat[nn(e.nom)]=o;sv(K,D)};
+ s.querySelector("#ad-s").onclick=()=>{put(rd());s.remove()};
+ s.querySelector("#ad-g").onclick=()=>{const o=rd();put(o);s.remove();prt(anexo(e,o))}}
+
+/* ===== Licencias: firma ECDSA P-256 verificada sin servidor ===== */
+const LIC_PK={"kty":"EC","crv":"P-256","x":"v8FoX9FKoDb3UtQTM_yKqcrZPWlB2PuhdM1RrbdccQI","y":"2Rb--EnH4l7pm850Pnqxv2IUnHOB1UXGkXFLgS-vobY"};let LIC=null;
+const b64u=t=>Uint8Array.from(atob(t.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+function devId(){let d=localStorage.getItem("pn_dev");if(!d){d=Array.from(crypto.getRandomValues(new Uint8Array(5)),x=>x.toString(16).padStart(2,"0")).join("").toUpperCase().replace(/(.{5})(.{5})/,"$1-$2");localStorage.setItem("pn_dev",d)}return d}
+async function licVerify(t){try{if(!(window.crypto&&crypto.subtle))return{ok:0,m:"Este navegador no permite verificar licencias aquí. Abre la página desde el archivo o por https."};
+ const[p,g]=String(t).trim().split("."),k=await crypto.subtle.importKey("jwk",LIC_PK,{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
+ if(!await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},k,b64u(g),new TextEncoder().encode(p)))return{ok:0,m:"La licencia no es auténtica."};
+ const o=JSON.parse(new TextDecoder().decode(b64u(p))),hoy=new Date().toISOString().slice(0,10),ls=localStorage.getItem("pn_ls")||"";
+ if(o.d&&o.d!==devId())return{ok:0,m:"Esta licencia es de otro dispositivo."};
+ if(ls&&hoy<ls)return{ok:0,m:"La fecha del dispositivo es anterior a la última vez que se usó. Corrígela."};
+ if(o.x&&hoy>o.x)return{ok:0,m:"La licencia venció el "+o.x+"."};
+ localStorage.setItem("pn_ls",hoy);return{ok:1,o}}catch(e){return{ok:0,m:"Licencia no válida."}}}
+async function licCheck(){const t=localStorage.getItem("pn_lic");if(!t)return 0;const r=await licVerify(t);LIC=r.ok?r.o:null;if(!r.ok)licMsg=r.m;return r.ok}
+let licMsg="";
+function licView(){$("#app").innerHTML=`<div class="login"><div style="text-align:center;margin-bottom:8px">${LOGO(72)}</div><h1 style="margin:0 0 4px;text-align:center">Activar licencia</h1>
+ <p class="mut" style="text-align:center">Envía este código de dispositivo a quien te da la licencia y pega aquí la licencia que te devuelva.</p>
+ <div class="card" style="text-align:center"><div class="mut">Código de este dispositivo</div><div class="big" style="letter-spacing:2px">${devId()}</div></div>
+ <label>Licencia</label><textarea id="lc-t" rows="4" autocomplete="off" spellcheck="false" style="width:100%;box-sizing:border-box"></textarea>
+ <button class="p" id="lc-g" style="width:100%;margin-top:10px">Activar</button><p id="lc-m" class="warn">${esc(licMsg)}</p></div>`;
+ $("#lc-g").onclick=async()=>{const t=$("#lc-t").value.trim(),r=await licVerify(t);if(!r.ok){$("#lc-m").textContent=r.m;return}localStorage.setItem("pn_lic",t);LIC=r.o;licMsg="";loginView()}}
+function licCard(){const x=LIC;return `<div class="card"><b>${I("key")} Licencia</b><p class="mut">${x?esc(x.n||"Sin nombre")+" · "+(x.x?"vence el "+esc(x.x):"sin vencimiento")+" · "+(x.d?"solo este dispositivo":"cualquier dispositivo"):"Sin licencia."}<br>Código del dispositivo: ${devId()}</p></div>`}
+/* ===== Pestaña Contratos (modelos de la hoja CONTRATOS) ===== */
+let CTO={tipo:"ind",desde:"",hasta:"",q:""};
+function contratos(){
+ if(!D.emps.length){$("#m").innerHTML=empty();return}
+ $("#m").innerHTML=`<div class="card"><b>${I("file")} Modelos de contrato de trabajo</b><p class="mut">Elige el modelo y toca un trabajador para completar sus datos (carné, nacimiento, cargo y salario ya salen de la nómina) y generar su contrato.</p><div class="chips"><button data-k="ind" class="${CTO.tipo==="ind"?"on":""}">Tiempo indeterminado</button><button data-k="det" class="${CTO.tipo==="det"?"on":""}">Tiempo determinado</button></div>${CTO.tipo==="det"?`<div class="grid"><div><label>Desde</label><input id="ct-d" type="date" value="${CTO.desde}"></div><div><label>Hasta</label><input id="ct-h" type="date" value="${CTO.hasta}"></div></div>`:`<label>Entra en vigor el</label><input id="ct-d" type="date" value="${CTO.desde}">`}<button class="s" id="ct-b" style="width:100%">Contrato en blanco (PDF)</button><button class="s" id="ct-ba" style="width:100%;margin-top:8px">Anexo de pluriempleo en blanco (PDF)</button></div><input id="ct-q" type="search" placeholder="Buscar trabajador por nombre, cargo o área" value="${esc(CTO.q)}"><div class="card" id="ct-l"></div>`;
+ document.querySelectorAll(".chips [data-k]").forEach(b=>b.onclick=()=>{CTO.tipo=b.dataset.k;contratos()});
+ const d1=$("#ct-d"),d2=$("#ct-h");d1.onchange=()=>CTO.desde=d1.value;if(d2)d2.onchange=()=>CTO.hasta=d2.value;
+ $("#ct-b").onclick=()=>prt(contrato({nom:"",cargo:"",sal:0},CTO));
+ $("#ct-ba").onclick=()=>prt(anexo({nom:""},{}));
+ const lst=()=>{const s=CTO.q.toLowerCase().trim(),L=D.emps.map((e,i)=>[e,i]).filter(([e])=>!s||(e.nom+" "+e.cargo+" "+e.area).toLowerCase().includes(s)).slice(0,60);
+  $("#ct-l").innerHTML=L.length?L.map(([e,i])=>`<div class="row" data-i="${i}"><div><div class="t">${esc(e.nom)}</div><div class="mut">${esc(e.area)} · ${esc(e.cargo)}</div></div><div class="r mut">Completar</div></div>`).join(""):'<p class="mut">Sin resultados.</p>';
+  document.querySelectorAll("#ct-l .row").forEach(r=>r.onclick=()=>ctForm(+r.dataset.i))};
+ lst();$("#ct-q").oninput=e=>{CTO.q=e.target.value;lst()}}
+
+/* ===================== CALCULADORA ===================== */
+let CA={m:"t",i:-1,v:{},pr:null,pct:0};
+const CAF=[["h","Horas a pagar"],["hv","Horas de vacaciones"],["n1","Nocturnas 0.6"],["n2","Nocturnas 1.15"],["c1","CLA 0.6"],["c2","CLA 1.15"],["hf","Feriadas (HF)"],["hh","Habilitadas (HH)"],["cm","Cert. médico (h)"],["ai","Ausencia injust. (h)"],["lic","Licencia (h)"]];
+const CAM=[["apP","Apoyo: plan"],["apR","Apoyo: real"],["ap","Apoyo manual"],["pes","Salario 2.º empleo"],["peh","Horas 2.º empleo"],["sds","Dejado de pagar: salario"],["sdh","Dejado de pagar: horas"],["sd","Dejado de pagar manual"]];
+const CAK=[["b","Salario básico"],["v","Vacaciones"],["s","Suplementos"],["ap","Apoyo"],["pe","Plur empleo"],["sd","Dejado de pagar"]];
+const clone=o=>JSON.parse(JSON.stringify(o));
+const sg=n=>(n>0.004?"+":n<-0.004?"−":"")+money(Math.abs(n));
+function caPar(){const p=clone(D.par||{});p.c=(p.c||[]).concat([0,0,0,0,0,0]).slice(0,6);p.x=Object.assign({cm:0,ai:0,lic:0},p.x);if(p.base==null)p.base=190.6;if(p.bc==null)p.bc=190.4;if(p.ap1==null)p.ap1=.15;if(p.ap2==null)p.ap2=.2;p.pv=p.pv?1:0;p.rd=p.rd?1:0;return p}
+function caSeed(){const e=CA.i>=0?D.emps[CA.i]:null;CA.v={};["sal",...CAF.map(f=>f[0]),...CAM.map(f=>f[0])].forEach(k=>CA.v[k]=e?(e[k]||0):0)}
+function caOpen(i){CA.m="t";CA.i=i;CA.pr=null;CA.pct=0;caSeed();tab="ca";shell()}
+function caE(){const b=CA.i>=0&&D.emps[CA.i]?D.emps[CA.i]:{};return Object.assign({},b,CA.v)}
+function caRead(){const p=CA.pr,q=s=>document.querySelectorAll("#m "+s);
+ q("[data-p]").forEach(x=>p[x.dataset.p]=num(x.value));q("[data-cc]").forEach(x=>p.c[+x.dataset.cc]=num(x.value));q("[data-cx]").forEach(x=>p.x[x.dataset.cx]=num(x.value));q("[data-v]").forEach(x=>CA.v[x.dataset.v]=num(x.value));
+ const pc=$("#ca-pct");if(pc)CA.pct=num(pc.value)}
+function caApplyPar(withSal){const p=CA.pr;
+ Object.assign(D.par,{base:p.base||190.6,bc:p.bc||190.4,ap1:p.ap1,ap2:p.ap2,pv:p.pv?1:0,rd:p.rd?1:0,c:p.c.slice(),x:Object.assign({},p.x)});
+ if(withSal&&CA.pct){const k=1+CA.pct/100;D.emps.forEach(e=>["sal","pes","sds"].forEach(f=>{if(e[f])e[f]=Math.round(e[f]*k*100)/100}))}
+ sv(K,D)}
+function calculadora(){
+ if(!D.emps.length){$("#m").innerHTML=empty();return}
+ if(CA.i>=D.emps.length)CA.i=-1;
+ if(!CA.pr){CA.pr=caPar();CA.pct=0}
+ if(!Object.keys(CA.v).length)caSeed();
+ const p=CA.pr,inp=(a,l,v,st)=>`<div><label>${l}</label><input ${a} type="number" inputmode="decimal" step="${st||"any"}" value="${v===0||v==null?"":v}" placeholder="0"></div>`,
+  cn=["Nocturnidad 0.6","Nocturnidad 1.15","CLA 0.6","CLA 1.15","Horas feriadas","Horas habilitadas"];
+ $("#m").innerHTML=`<div class="chips"><button data-m="t" class="${CA.m==="t"?"on":""}">Un trabajador</button><button data-m="p" class="${CA.m==="p"?"on":""}">Toda la plantilla</button></div>
+ ${CA.m==="t"?`<div class="card"><b>${I("users")} Trabajador</b><label>Elige a quién calcular (o deja “Manual” para probar con datos propios)</label><select id="ca-s"><option value="-1">Manual (sin trabajador)</option>${D.emps.map((e,i)=>`<option value="${i}" ${i===CA.i?"selected":""}>${esc(e.nom)}</option>`).join("")}</select>
+  ${inp('data-v="sal"',"Salario escala",CA.v.sal)}<div class="grid">${CAF.map(f=>inp(`data-v="${f[0]}"`,f[1],CA.v[f[0]])).join("")}</div><div class="grid">${CAM.map(f=>inp(`data-v="${f[0]}"`,f[1],CA.v[f[0]])).join("")}</div></div>`
+ :`<div class="card"><b>${I("users")} Efecto sobre toda la plantilla</b><p class="mut">Cambia los parámetros de abajo y mira cuánto varía el total, cada concepto y cada área. Las horas cargadas de cada trabajador no se tocan.</p>${inp('id="ca-pct"',"Aumento o rebaja de salarios (%) en el escenario",CA.pct)}</div>`}
+ <div class="card"><b>${I("sliders")} Parámetros del escenario</b><p class="mut">Empiezan con los valores actuales. Nada se guarda hasta que pulses “Aplicar”.</p>
+  <div class="grid">${inp('data-p="base"',"Horas base (plantilla)",p.base,"0.1")}${inp('data-p="bc"',"Horas base (contratos y dejado de pagar)",p.bc,"0.1")}${inp('data-p="ap1"',"Apoyo: % sobre plan o real",p.ap1,"0.01")}${inp('data-p="ap2"',"Apoyo: % sobre el exceso",p.ap2,"0.01")}</div>
+  <label>Pagar vacaciones a tarifa del salario escala</label><select data-p="pv"><option value="1" ${p.pv?"selected":""}>Sí</option><option value="0" ${p.pv?"":"selected"}>No</option></select>
+  <label>Redondeo</label><select data-p="rd"><option value="0" ${p.rd?"":"selected"}>Sin redondeo</option><option value="1" ${p.rd?"selected":""}>Cada concepto a 2 decimales</option></select>
+  <div class="grid">${cn.map((n,i)=>inp(`data-cc="${i}"`,"Coef. "+n,p.c[i],"0.01")).join("")}${inp('data-cx="cm"',"Coef. cert. médico",p.x.cm,"0.01")}${inp('data-cx="ai"',"Coef. ausencia injust.",p.x.ai,"0.01")}${inp('data-cx="lic"',"Coef. licencia",p.x.lic,"0.01")}</div></div>
+ <div id="ca-r"></div>
+ <div class="grid" style="margin-bottom:10px"><button class="s" id="ca-rs">Restablecer</button>${CA.m==="t"&&CA.i>=0?'<button class="p" id="ca-ap">Aplicar al trabajador</button>':'<span></span>'}</div>
+ <button class="p" id="ca-pp" style="margin-bottom:10px">Aplicar parámetros a toda la nómina</button><p class="mut">Aplicar parámetros cambia los cálculos de todos los trabajadores${CA.m==="p"?"; si pusiste un % de salarios, también modifica los salarios cargados":""}. Hazlo con la pre-nómina del mes ya guardada en el historial si quieres poder comparar.</p>`;
+ document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{caRead();CA.m=b.dataset.m;calculadora()});
+ $("#m").oninput=()=>{caRead();caRes()};
+ const s=$("#ca-s");if(s)s.onchange=()=>{CA.i=+s.value;caSeed();calculadora()};
+ $("#ca-rs").onclick=()=>{CA.pr=null;CA.pct=0;caSeed();calculadora()};
+ const ap=$("#ca-ap");if(ap)ap.onclick=()=>{const e=D.emps[CA.i];if(!e)return;if(!confirm("¿Guardar estos datos en la ficha de "+e.nom+"? Reemplazan los anteriores."))return;Object.keys(CA.v).forEach(k=>{if(k==="sal"&&role!=="admin")return;e[k]=CA.v[k]});sv(K,D);alert("Datos guardados en la ficha.");calculadora()};
+ $("#ca-pp").onclick=()=>{caRead();if(!confirm("¿Aplicar estos parámetros a toda la nómina?"+(CA.m==="p"&&CA.pct?" También cambiará los salarios un "+CA.pct+"%.":"")))return;caApplyPar(CA.m==="p");CA.pr=null;CA.pct=0;alert("Parámetros aplicados.");shell()};
+ caRes()}
+function caRes(){const el=$("#ca-r"),p=CA.pr;if(!el)return;
+ if(CA.m==="t"){
+  const e=caE(),c1=calc(e,p),have=CA.i>=0&&D.emps[CA.i]?D.emps[CA.i]:null,c0=have?calc(have):null,B=p.base||190.6,t=(e.sal||0)/B,cf=p.c,x=p.x;
+  const det=[["Nocturnas 0.6",(e.n1||0)*cf[0]],["Nocturnas 1.15",(e.n2||0)*cf[1]],["CLA 0.6",(e.c1||0)*cf[2]],["CLA 1.15",(e.c2||0)*cf[3]],["Feriadas",(e.hf||0)*cf[4]],["Habilitadas",(e.hh||0)*cf[5]],["Cert. médico",(e.cm||0)*x.cm],["Ausencia injust.",(e.ai||0)*x.ai],["Licencia",(e.lic||0)*x.lic]].filter(r=>r[1]).map(r=>[r[0],t*r[1]]);
+  el.innerHTML=`<div class="card"><div class="mut">Total del escenario</div><div class="big">${money(c1.tot)}</div>${c0?`<div class="mut">Actual ${money(c0.tot)} · Diferencia <b>${sg(c1.tot-c0.tot)}</b></div>`:""}<div class="mut">Tarifa por hora: ${money(t)} (salario ÷ ${B})</div></div>
+  <div class="card" style="padding:0"><div class="tw"><table class="db"><thead><tr><th>Concepto</th>${c0?'<th class="n">Actual</th>':""}<th class="n">Escenario</th>${c0?'<th class="n">Dif.</th>':""}</tr></thead><tbody>${CAK.map(([k,n])=>`<tr><td>${n}</td>${c0?`<td class="n">${money(c0[k])}</td>`:""}<td class="n">${money(c1[k])}</td>${c0?`<td class="n">${sg(c1[k]-c0[k])}</td>`:""}</tr>`).join("")}</tbody><tfoot><tr><td>Total</td>${c0?`<td class="n">${money(c0.tot)}</td>`:""}<td class="n">${money(c1.tot)}</td>${c0?`<td class="n">${sg(c1.tot-c0.tot)}</td>`:""}</tr></tfoot></table></div></div>
+  ${det.length?`<div class="card"><b>Detalle de suplementos</b>${det.map(r=>`<div class="row"><span>${r[0]}</span><span class="r">${money(r[1])}</span></div>`).join("")}</div>`:""}`;return}
+ const k=1+CA.pct/100,R=D.emps.map((e,i)=>({e,i,a:calc(e),b:calc(Object.assign({},e,{sal:(e.sal||0)*k,pes:(e.pes||0)*k,sds:(e.sds||0)*k}),p)}));
+ const T0=R.reduce((s,r)=>s+r.a.tot,0),T1=R.reduce((s,r)=>s+r.b.tot,0),d=T1-T0,ch=R.filter(r=>Math.abs(r.b.tot-r.a.tot)>0.004),A={};
+ R.forEach(r=>{const a=A[r.e.area||"Sin área"]=A[r.e.area||"Sin área"]||{n:0,a:0,b:0};a.n++;a.a+=r.a.tot;a.b+=r.b.tot});
+ el.innerHTML=`<div class="card"><div class="mut">Total de la plantilla en el escenario</div><div class="big">${money(T1)}</div><div class="mut">Actual ${money(T0)} · Diferencia <b>${sg(d)}</b>${T0?" ("+(d>=0?"+":"−")+money(Math.abs(d/T0*100))+"%)":""}</div><div class="mut">${ch.length} de ${R.length} trabajadores cambian</div></div>
+ <div class="card" style="padding:0"><div class="tw"><table class="db"><thead><tr><th>Concepto</th><th class="n">Actual</th><th class="n">Escenario</th><th class="n">Dif.</th></tr></thead><tbody>${CAK.map(([c,n])=>{const a=R.reduce((s,r)=>s+r.a[c],0),b=R.reduce((s,r)=>s+r.b[c],0);return`<tr><td>${n}</td><td class="n">${money(a)}</td><td class="n">${money(b)}</td><td class="n">${sg(b-a)}</td></tr>`}).join("")}</tbody><tfoot><tr><td>Total</td><td class="n">${money(T0)}</td><td class="n">${money(T1)}</td><td class="n">${sg(d)}</td></tr></tfoot></table></div></div>
+ <div class="card"><b>Por área</b>${Object.entries(A).map(([n,a])=>`<div class="row"><div><div class="t">${esc(n)}</div><div class="mut">${a.n} trab. · actual ${money(a.a)}</div></div><div class="r">${money(a.b)}<div class="mut">${sg(a.b-a.a)}</div></div></div>`).join("")}</div>
+ ${ch.length?`<div class="card"><b>Mayores cambios</b>${ch.sort((x,y)=>Math.abs(y.b.tot-y.a.tot)-Math.abs(x.b.tot-x.a.tot)).slice(0,6).map(r=>`<div class="row" data-i="${r.i}"><div><div class="t">${esc(r.e.nom)}</div><div class="mut">${money(r.a.tot)} → ${money(r.b.tot)}</div></div><div class="r">${sg(r.b.tot-r.a.tot)}</div></div>`).join("")}</div>`:""}`;
+ el.querySelectorAll(".row[data-i]").forEach(r=>r.onclick=()=>edit(+r.dataset.i))}
+
+/* ===================== AJUSTES DEL ADMINISTRADOR (extra) ===================== */
+function axHTML(){const p=D.par,c=D.cfg,x=p.x||{},P=pdias(),
+ sel=(id,v,o)=>`<select id="${id}">${o.map(([k,t])=>`<option value="${k}" ${String(v)===String(k)?"selected":""}>${t}</option>`).join("")}</select>`,
+ inp=(id,l,v)=>`<div><label>${l}</label><input id="${id}" type="number" inputmode="decimal" step="0.01" value="${v||0}"></div>`;
+ return `<div class="card"><b>${I("sliders")} Cálculo y redondeo</b><p class="mut">Reglas generales que usan todos los cálculos del sitio. La Calculadora te deja probar cambios antes de guardarlos aquí.</p>
+ <label>Redondeo</label>${sel("ax-rd",p.rd?1:0,[[0,"Sin redondeo (se muestra a 2 decimales)"],[1,"Redondear cada concepto a 2 decimales"]])}
+ <div class="grid">${inp("ax-cm","Coef. certificado médico",x.cm)}${inp("ax-ai","Coef. ausencia injustificada",x.ai)}${inp("ax-lic","Coef. licencia",x.lic)}</div>
+ <p class="mut">Estos coeficientes se aplican al salario por hora y se suman a Suplementos. En 0 no pagan nada, como hasta ahora.</p>
+ <div class="grid"><button class="s" id="ax-rt">Restablecer valores de PLANTILLA</button><button class="p" id="ax-sv">Guardar</button></div></div>
+ <div class="card"><b>${I("calendar")} Período de la pre-nómina</b><p class="mut">Ahora: ${esc(PER)}. Al cambiarlo, el período actual se guarda solo en el historial y las horas cargadas no se borran.</p>
+ <div class="grid"><div><label>Mes</label>${sel("ax-m",P.m,MES.slice(1).map((n,i)=>[i+1,n]))}</div><div><label>Año</label><input id="ax-y" type="number" inputmode="numeric" value="${P.y}"></div></div><button class="p" id="ax-ps">Cambiar período</button></div>
+ <div class="card"><b>${I("shield")} Permisos y seguridad</b>
+ <label>Contabilidad puede editar horas y ver Asistencia</label>${sel("ax-ch",c.cHoras?1:0,[[0,"No"],[1,"Sí"]])}
+ <label>Contabilidad puede usar la Calculadora</label>${sel("ax-cc",c.calcCont===0?0:1,[[1,"Sí"],[0,"No"]])}
+ <label>Cerrar la sesión por inactividad</label>${sel("ax-id",c.idle||0,[[0,"Nunca"],[1,"1 minuto"],[2,"2 minutos"],[5,"5 minutos"],[10,"10 minutos"],[15,"15 minutos"]])}
+ <button class="p" id="ax-sc" style="margin-bottom:10px">Guardar permisos</button><button class="s" id="ax-hd" style="width:100%">Encabezado y firmas de los documentos</button></div>
+ <div class="card"><b>${I("download")} Copia de seguridad</b><p class="mut">Guarda trabajadores, horas, parámetros, historial y ajustes en un archivo. Los usuarios y contraseñas no se incluyen. El archivo trae salarios, carnés y cuentas: guárdalo en un lugar seguro.</p>
+ <button class="s" id="bk-x" style="width:100%;margin-bottom:10px">Descargar copia</button><label>Fusionar una copia de otro dispositivo (no borra nada)</label><input id="bk-f" type="file" accept=".json,application/json"><p class="mut">Por cada trabajador se queda el cambio más reciente; los que solo están en un lado se conservan. Los dos dispositivos deben tener la fecha y hora correctas. Si borraste un trabajador en un dispositivo, el borrado no se pasa al otro.</p><label>Restaurar desde una copia (reemplaza los datos actuales)</label><input id="bk-i" type="file" accept=".json,application/json"><div id="bk-m" class="mut"></div></div>`}
+function axBind(){
+ $("#ax-sv").onclick=()=>{const p=D.par;p.rd=+$("#ax-rd").value;p.x={cm:num($("#ax-cm").value),ai:num($("#ax-ai").value),lic:num($("#ax-lic").value)};sv(K,D);alert("Reglas guardadas.");ajustes()};
+ $("#ax-rt").onclick=()=>{if(!confirm("¿Restablecer base 190.6 y 190.4, apoyo 15% y 20%, coeficientes y redondeo a los valores de PLANTILLA?"))return;Object.assign(D.par,{base:190.6,bc:190.4,ap1:.15,ap2:.2,pv:0,c:[.6,1.15,0,0,0,1.25],x:{cm:0,ai:0,lic:0},rd:0});sv(K,D);alert("Valores restablecidos.");ajustes()};
+ $("#ax-ps").onclick=()=>{const m=+$("#ax-m").value,y=Math.round(num($("#ax-y").value));if(!(y>=2000&&y<=2100)){alert("Escribe un año válido.");return}
+  const nu=MES[m]+" "+y;if(nu===PER){alert("Ese ya es el período actual.");return}
+  if(D.emps.length&&!confirm("Se guardará "+PER+" en el historial y el período pasará a "+nu+". Las horas cargadas no se borran. ¿Continuar?"))return;
+  if(D.emps.length)archive();PER=nu;D.per=nu;sv(K,D);shell()};
+ $("#ax-sc").onclick=()=>{D.cfg.cHoras=+$("#ax-ch").value;D.cfg.calcCont=+$("#ax-cc").value;D.cfg.idle=+$("#ax-id").value;sv(K,D);alert("Permisos guardados.");ajustes()};
+ $("#ax-hd").onclick=hdrSheet;
+ $("#bk-x").onclick=()=>{const b=new Blob([JSON.stringify({app:"Tunóminas",v:1,saved:Date.now(),data:D})],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="Tunominas_copia_"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)};
+ $("#bk-i").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{const m=$("#bk-m");try{const o=JSON.parse(ev.target.result),d=o&&o.app==="Tunóminas"?o.data:null;if(!d||!Array.isArray(d.emps))throw new Error("no es una copia de Tunóminas");
+  if(!confirm("Se reemplazarán los datos actuales ("+D.emps.length+" trabajadores) por los de la copia ("+d.emps.length+"). ¿Continuar?"))return;
+  D=Object.assign({emps:[],par:{base:190.6,pv:0,c:[.6,1.15,0,0,0,1.25]},file:"",cfg:{emp:"",col:0},hist:{},asis:{}},d);D.cfg=D.cfg||{emp:"",col:0};PER=D.per||PER;sv(K,D);applyTheme();alert("Copia restaurada.");shell()}catch(x){m.textContent="No se pudo restaurar: "+x.message}};r.readAsText(f)}
+$("#bk-f").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{const m=$("#bk-m");try{
+  const o=JSON.parse(ev.target.result),d=o&&o.app==="Tunóminas"?o.data:null;if(!d||!Array.isArray(d.emps))throw new Error("no es una copia de Tunóminas");
+  if(d.per&&D.per&&d.per!==D.per&&!confirm("La copia es de "+d.per+" y este dispositivo está en "+D.per+". Fusionar mezclaría horas de meses distintos. ¿Continuar de todos modos?"))return;
+  const M=new Map(D.emps.map((x,i)=>[EK(x),i])),pl={n:[],u:[],k:0};
+  d.emps.forEach(x=>{const i=M.get(EK(x));if(i==null)pl.n.push(x);else if((x.mt||0)>(D.emps[i].mt||0))pl.u.push([i,x]);else pl.k++});
+  if(!confirm("Fusionar esta copia:\n• "+pl.n.length+" trabajadores nuevos se añaden\n• "+pl.u.length+" se actualizan (la copia tiene el cambio más reciente)\n• "+pl.k+" se quedan como están aquí\n¿Continuar?"))return;
+  pl.u.forEach(([i,x])=>D.emps[i]=x);pl.n.forEach(x=>D.emps.push(x));
+  const add=(a,b,n)=>{for(const k in b){if(!(k in a))a[k]=b[k];else if(n>0&&a[k]&&b[k]&&typeof a[k]=="object"&&typeof b[k]=="object"&&!Array.isArray(a[k]))add(a[k],b[k],n-1)}};
+  [["hist",1],["asis",3],["cdat",1],["adat",1]].forEach(([k,n])=>{if(d[k]){D[k]=D[k]||{};add(D[k],d[k],n)}});
+  sv(K,D);alert("Fusión lista.");shell()}catch(x){m.textContent="No se pudo fusionar: "+x.message}};r.readAsText(f)}};
+/* cierre de sesión por inactividad */
+let _la=Date.now();["click","keydown","touchstart","scroll"].forEach(ev=>addEventListener(ev,()=>{_la=Date.now()},{passive:true,capture:true}));
+setInterval(()=>{const m=(D.cfg&&D.cfg.idle)||0;if(role&&m&&Date.now()-_la>m*60000){role=null;cu=null;q="";stopCam();loginView()}},15000);
+
+/* ===== Mejoras: registro, cierre de período, copias, revisión, comparación ===== */
+(function(){
+const clean=a=>(a||[]).map(({mt,_sg,...r})=>r);
+const grab=()=>JSON.stringify({per:PER,emps:clean(D.emps),par:D.par,asis:D.asis||{}});
+let base=grab();
+const NOM=Object.assign({sal:"Salario escala",nom:"Nombre",carne:"Carné",cta:"Cuenta",cargo:"Cargo",area:"Área",ap:"Apoyo",apP:"Apoyo plan",apR:"Apoyo real",pes:"Salario 2.º empleo",sds:"Dejado de pagar: salario",sdh:"Dejado de pagar: horas",sd:"Dejado de pagar"},Object.fromEntries(FH));
+const who=()=>cu?cu.n:"—";
+function note(t){D.log=D.log||[];D.log.unshift({t:Date.now(),u:who(),x:t});D.log.length=Math.min(D.log.length,400)}
+function diff(a,b){const out=[];if(a.per!==b.per)return["Período: "+a.per+" → "+b.per];
+ const m=new Map(a.emps.map(e=>[EK(e),e])),seen=new Set();
+ b.emps.forEach(e=>{const k=EK(e),o=m.get(k);seen.add(k);if(!o){out.push("Añadido: "+e.nom);return}
+  const c=[];new Set([...Object.keys(o),...Object.keys(e)]).forEach(f=>{const x=o[f]||"",y=e[f]||"";if(JSON.stringify(x)!==JSON.stringify(y)){const hide=f==="carne"||f==="cta"||typeof x==="object"||typeof y==="object";c.push((NOM[f]||f)+(hide?" modificado":": "+(x||0)+" → "+(y||0)))}});
+  if(c.length)out.push(e.nom+" · "+c.join("; "))});
+ a.emps.forEach(e=>{if(!seen.has(EK(e)))out.push("Eliminado: "+e.nom)});
+ if(JSON.stringify(a.par)!==JSON.stringify(b.par))out.push("Parámetros de cálculo modificados");
+ if(JSON.stringify(a.asis)!==JSON.stringify(b.asis))out.push("Asistencia modificada");
+ return out.length>25?["Cambio masivo: "+out.length+" modificaciones"]:out}
+const locked=()=>!!(D.cerr&&D.cerr[PER]);
+const _sv=sv;
+sv=(k,v)=>{if(k!==K)return _sv(k,v);
+ const now=grab(),a=JSON.parse(base),b=JSON.parse(now);
+ if(now!==base){
+  if(locked()&&a.per===b.per){const old=new Map(D.emps.map(e=>[EK(e),e]));D.emps=a.emps.map(e=>Object.assign({},old.get(EK(e))&&{mt:old.get(EK(e)).mt},e));D.par=a.par;D.asis=a.asis;
+   setTimeout(()=>{alert("El período "+PER+" está cerrado. El cambio no se guardó. El administrador puede reabrirlo en Historial.");if(role)shell()},0)}
+  else diff(a,b).forEach(note)}
+ _sv(k,D);base=grab()};
+
+/* Copias: recordatorio y cifrado */
+const enc=new TextEncoder(),to64=u=>{let s="";for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)},from64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function key(p,salt){const m=await crypto.subtle.importKey("raw",enc.encode(p),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:250000,hash:"SHA-256"},m,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+function ask(title,twice){return new Promise(res=>{const d=shs(`<b>${esc(title)}</b><label>Contraseña de la copia</label><input id="cp1" type="password" autocomplete="off">${twice?'<label>Repítela</label><input id="cp2" type="password" autocomplete="off"><p class="mut">Mínimo 8 caracteres. Si la olvidas, la copia no se puede recuperar.</p>':""}<p class="warn" id="cpm"></p><div class="grid"><button class="s" data-cl>Cancelar</button><button class="p" id="cpok">Aceptar</button></div>`);
+ d.querySelector("[data-cl]").onclick=()=>{d.remove();res(null)};
+ d.querySelector("#cpok").onclick=()=>{const p=d.querySelector("#cp1").value,m=d.querySelector("#cpm");if(!p){m.textContent="Escribe la contraseña.";return}if(twice){if(p.length<8){m.textContent="Usa al menos 8 caracteres.";return}if(p!==d.querySelector("#cp2").value){m.textContent="No coinciden.";return}}d.remove();res(p)}})}
+async function backup(){if(!(window.crypto&&crypto.subtle)){alert("Este navegador no permite cifrar aquí. Abre la página por https o desde otro navegador.");return}
+ const p=await ask("Descargar copia cifrada",true);if(!p)return;
+ const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),plain=enc.encode(JSON.stringify({app:"Tunóminas",v:1,saved:Date.now(),data:D}));
+ const c=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},await key(p,salt),plain));
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({app:"Tunóminas",enc:1,s:to64(salt),i:to64(iv),d:to64(c)})],{type:"application/json"}));a.download="Tunominas_copia_cifrada_"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
+ localStorage.setItem("pn_bk",JSON.stringify({t:Date.now(),per:PER}))}
+function opener(input){const orig=input.onchange;input.onchange=async ev=>{const f=ev.target.files[0];if(!f)return;let o=null;try{o=JSON.parse(await f.text())}catch(x){}
+ if(!o||!o.enc){orig({target:{files:[f]}});return}
+ const p=await ask("Abrir copia cifrada");if(!p){input.value="";return}
+ try{const t=await crypto.subtle.decrypt({name:"AES-GCM",iv:from64(o.i)},await key(p,from64(o.s)),from64(o.d));orig({target:{files:[new Blob([t])]}})}catch(x){$("#bk-m").textContent="Contraseña incorrecta o archivo dañado."}input.value=""}}
+const _ax=axBind;
+axBind=function(){_ax();$("#bk-x").onclick=backup;$("#bk-x").textContent="Descargar copia cifrada";opener($("#bk-i"));opener($("#bk-f"));
+ if(role!=="admin")return;const L=D.log||[];
+ $("#m").insertAdjacentHTML("beforeend",`<div class="card"><b>Registro de cambios</b><p class="mut">Últimos ${Math.min(L.length,100)} de ${L.length}.</p><div style="max-height:320px;overflow:auto">${L.slice(0,100).map(l=>`<div class="row"><div style="min-width:0"><div>${esc(l.x)}</div><div class="mut">${esc(l.u)} · ${new Date(l.t).toLocaleString("es")}</div></div></div>`).join("")||'<p class="mut">Sin cambios registrados.</p>'}</div></div>`)};
+
+/* Revisión y comparación */
+function review(){const E=D.emps,A=[],add=(t,l)=>{if(l.length)A.push([t,l.map(e=>e.nom)])},dig=v=>String(v||"").replace(/\s/g,""),
+ dup=f=>{const c={};E.forEach(e=>{const v=dig(e[f]);if(v)c[v]=(c[v]||0)+1});return E.filter(e=>c[dig(e[f])]>1)};
+ add("Sin horas ni vacaciones",E.filter(e=>!(e.h>0)&&!(e.hv>0)));add("Salario escala en cero",E.filter(e=>!(e.sal>0)));
+ add("Sin carné",E.filter(e=>!dig(e.carne)));add("Carné que no tiene 11 dígitos",E.filter(e=>dig(e.carne)&&!/^\d{11}$/.test(dig(e.carne))));add("Carné repetido",dup("carne"));
+ add("Sin cuenta bancaria",E.filter(e=>!dig(e.cta)));add("Cuenta bancaria repetida",dup("cta"));return A}
+function reviewCard(){const A=review();return `<div class="card"><b>Revisión antes de pagar</b>${A.length?A.map(([t,l])=>`<details style="margin-top:8px"><summary class="warn">${t}: ${l.length}</summary><div class="mut">${l.map(esc).join("<br>")}</div></details>`).join(""):'<p class="mut">Sin alertas.</p>'}</div>`}
+function compareCard(){const k=Object.keys(D.hist||{}).filter(x=>x<mk()).sort().pop();if(!k)return'<div class="card"><b>Comparación con el mes anterior</b><p class="mut">Aparecerá cuando haya un mes anterior en el historial.</p></div>';
+ const s=D.hist[k],id=e=>e.carne?"c:"+String(e.carne).trim():"n:"+nn(e.nom),M=new Map(s.emps.map(e=>[id(e),e])),R=[];
+ D.emps.forEach(e=>{const o=M.get(id(e)),c=calc(e);if(!o){R.push([e.nom,"Nuevo este mes",c.tot]);return}M.delete(id(e));const d=c.tot-o.tot;if(Math.abs(d)<=Math.max(o.tot*.15,.01))return;
+  const w=[["horas",(e.h||0)-(o.h||0)],["salario escala",(e.sal||0)-(o.sal||0)],["básico",c.b-o.b],["vacaciones",c.v-o.v],["suplementos",c.s-o.s],["apoyo",c.ap-o.ap]].filter(x=>Math.abs(x[1])>.009).map(([n,v])=>n+" "+(v>0?"+":"")+money(v));R.push([e.nom,w.join(" · ")||"otros conceptos",d])});
+ M.forEach(o=>R.push([o.nom,"Ya no está en la plantilla",-o.tot]));R.sort((a,b)=>Math.abs(b[2])-Math.abs(a[2]));
+ return `<div class="card"><b>Comparación con ${esc(s.label)}</b><p class="mut">Diferencias de más del 15%, altas y bajas: ${R.length}</p>${R.slice(0,60).map(([n,w,d])=>`<div class="row"><div style="min-width:0"><div class="t">${esc(n)}</div><div class="mut">${esc(w)}</div></div><div class="r">${d>0?"+":""}${money(d)}</div></div>`).join("")}</div>`}
+const _gen=generar;generar=function(){_gen();if(D.emps.length)$("#m").insertAdjacentHTML("afterbegin",reviewCard()+compareCard())};
+
+/* Cierre de período */
+const _hi=historial;historial=function(){_hi();const c=D.cerr&&D.cerr[PER];
+ $("#m").insertAdjacentHTML("afterbegin",`<div class="card"><b>${c?"Período cerrado":"Período abierto"}: ${esc(PER)}</b><p class="mut">${c?"Cerrado por "+esc(c.u)+" el "+new Date(c.t).toLocaleDateString("es")+". Las horas, salarios y parámetros no se pueden modificar.":"Al cerrarlo (después de pagar) se guarda en el historial y se bloquea."}</p>${role==="admin"?`<button class="s" id="lk" style="width:100%">${c?"Reabrir período":"Bloquear período pagado"}</button>`:""}</div>`);
+ const b=$("#lk");if(b)b.onclick=()=>{if(c){if(!confirm("¿Reabrir "+PER+"?"))return;delete D.cerr[PER];note("Período reabierto: "+PER)}else{if(!D.emps.length){alert("No hay trabajadores cargados.");return}if(!confirm("¿Bloquear "+PER+"? Se guardará en el historial."))return;if(!archive())return;D.cerr=D.cerr||{};D.cerr[PER]={u:who(),t:Date.now()};note("Período cerrado: "+PER)}sv(K,D);historial()}};
+
+const _sh=shell;shell=function(){_sh();const m=$("#m");if(!m)return;let h="";
+ if(locked())h+=`<div class="card warn">Período ${esc(PER)} cerrado: solo lectura.</div>`;
+ const b=ld("pn_bk",null);
+ if(role==="admin"&&D.emps.length&&tab!=="aj"&&(!b||Date.now()-b.t>7*864e5||b.per!==PER))h+=`<div class="card"><b class="warn">${!b?"Aún no has descargado una copia de seguridad.":b.per!==PER?"Cambió el período: descarga una copia.":"Tu última copia tiene más de 7 días."}</b><br><button class="s" id="bk-now" style="width:100%;margin-top:8px">Descargar copia cifrada</button></div>`;
+ if(h){m.insertAdjacentHTML("afterbegin",h);const x=$("#bk-now");if(x)x.onclick=async()=>{await backup();shell()}}};
+
+/* Instalación como aplicación (solo publicada por https) */
+if(location.protocol==="https:"){const l=document.createElement("link");l.rel="manifest";l.href="manifest.webmanifest";document.head.appendChild(l);if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})}
+})();
+const _lv0=loginView;loginView=()=>licCheck().then(ok=>ok?_lv0():licView());
+loginView();
+</script></body></html>
